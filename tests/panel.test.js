@@ -26,7 +26,7 @@ const storage = new Map();
 Object.defineProperty(globalThis,"localStorage",{value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},configurable:true});
 await import("../custom_components/energy_device_manager/static/panel.js");
 
-const Panel = customElements.get("energy-device-manager-panel-v020");
+const Panel = customElements.get("energy-device-manager-panel-v021");
 const find = (node, fn) => fn(node)?node:node.children.map(child=>find(child,fn)).find(Boolean);
 const button = (node, label) => find(node, n=>n.tag==="button"&&n.textContent===label);
 const settle = () => new Promise(resolve=>setImmediate(resolve));

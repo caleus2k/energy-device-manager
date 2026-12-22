@@ -19,7 +19,8 @@ The project maintainer decides the release milestones.
 - [ ] Configurable local Gotify notifications
 - [ ] Distinguish genuine loads from generation and overlapping submetering
 - [x] Optional carefully guarded auto-add mode with one-time explicit approvals
-- [ ] Validate version 0.2.0 server adapter and modes in actual HA
+- [x] Observe real HA 0.2.0 recorder filter failure; fix in 0.2.1
+- [ ] Validate successful 0.2.1 scan, write and modes in actual HA
 
 ## 0.3 – power-to-energy helper support
 - [ ] Reuse existing native integration helper before creating another

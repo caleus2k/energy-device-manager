@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
+"""Regression test of the actual Bridge.read method with simulated HA APIs.
+
+Models the recorder restriction observed on Home Assistant 2026.11.1.
+No upstream code or private installation data is used.
+"""
+from importlib import import_module
+from pathlib import Path
+import sys
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "energy_device_manager"
+
+
+def module(name, **attributes):
+    result = ModuleType(name)
+    result.__dict__.update(attributes)
+    return result
+
+
+def load_adapter():
+    package = module("_edm_runtime_fixture", __path__=[str(COMPONENT)])
+    components = module("homeassistant.components")
+    components.websocket_api = SimpleNamespace(
+        require_admin=lambda fn: fn,
+        websocket_command=lambda schema: lambda fn: fn,
+        async_response=lambda fn: fn,
+    )
+    helpers = module("homeassistant.helpers")
+    helpers.device_registry = SimpleNamespace(async_get=lambda hass: hass.devices)
+    helpers.entity_registry = SimpleNamespace(async_get=lambda hass: hass.registry)
+
+    async def get_manager(hass):
+        return hass.manager
+
+    async def list_statistics(hass, statistic_ids=None, statistic_type=None):
+        hass.recorder_calls.append((statistic_ids, statistic_type))
+        # Deliberately model the mutually exclusive filter contract, not HA source.
+        if statistic_ids is not None and statistic_type is not None:
+            raise ValueError("Recorder filters conflict")
+        return [entry for entry in hass.statistics if entry["statistic_id"] in statistic_ids]
+
+    fake_modules = {
+        "_edm_runtime_fixture": package,
+        "voluptuous": module("voluptuous", Required=lambda value: value, Optional=lambda value: value),
+        "homeassistant": module("homeassistant"),
+        "homeassistant.components": components,
+        "homeassistant.components.energy": module("homeassistant.components.energy"),
+        "homeassistant.components.energy.data": module("homeassistant.components.energy.data", async_get_manager=get_manager),
+        "homeassistant.components.recorder": module("homeassistant.components.recorder"),
+        "homeassistant.components.recorder.statistics": module("homeassistant.components.recorder.statistics", async_list_statistic_ids=list_statistics),
+        "homeassistant.core": module("homeassistant.core", callback=lambda fn: fn),
+        "homeassistant.helpers": helpers,
+        "homeassistant.helpers.event": module("homeassistant.helpers.event", async_track_time_interval=lambda *args: None),
+        "homeassistant.helpers.start": module("homeassistant.helpers.start", async_at_started=lambda *args: None),
+        "homeassistant.helpers.storage": module("homeassistant.helpers.storage", Store=lambda *args: None),
+    }
+    with patch.dict(sys.modules, fake_modules):
+        return import_module("_edm_runtime_fixture.runtime")
+
+
+class TestRecorderAdapter(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.runtime = load_adapter()
+        self.prefs = {"device_consumption": [], "energy_sources": []}
+        self.hass = SimpleNamespace(
+            manager=SimpleNamespace(data=self.prefs),
+            registry=SimpleNamespace(entities={}),
+            devices=SimpleNamespace(async_get=lambda key: None),
+            recorder_calls=[],
+            statistics=[],
+            states=SimpleNamespace(async_all=lambda: self.states),
+        )
+        self.states = []
+
+    def sensor(self, key, kind="energy"):
+        entity_id = "sensor." + key
+        self.states.append(SimpleNamespace(entity_id=entity_id, state="3",
+            attributes={"device_class": kind, "state_class": "total_increasing",
+                        "unit_of_measurement": "kWh" if kind == "energy" else "W"}))
+        return entity_id
+
+    async def test_id_filter_only_and_still_requires_sum(self):
+        good = self.sensor("sum")
+        mean_only = self.sensor("mean")
+        unknown = self.sensor("without_statistics")
+        self.sensor("power", "power")
+        self.hass.statistics = [
+            {"statistic_id": good, "has_sum": True, "unit_class": "energy",
+             "statistics_unit_of_measurement": "kWh"},
+            {"statistic_id": mean_only, "has_sum": False, "unit_class": "energy",
+             "statistics_unit_of_measurement": "kWh"},
+        ]
+        before, rows = await self.runtime.Bridge(self.hass).read()
+        self.assertEqual(self.hass.recorder_calls, [({good, mean_only, unknown}, None)])
+        by_id = {row["id"]: row for row in rows}
+        self.assertEqual(by_id[good]["status"], "available")
+        for sensor_id in (mean_only, unknown):
+            self.assertEqual(by_id[sensor_id]["status"], "review")
+            self.assertEqual(by_id[sensor_id]["reason"], "statistics")
+        self.assertEqual(by_id["sensor.power"]["status"], "power")
+        self.assertEqual(before, self.prefs)
+        self.assertEqual(self.prefs, {"device_consumption": [], "energy_sources": []})
+
+    async def test_no_energy_entities_skips_recorder(self):
+        self.sensor("power_only", "power")
+        _, rows = await self.runtime.Bridge(self.hass).read()
+        self.assertEqual(self.hass.recorder_calls, [])
+        self.assertEqual(rows[0]["status"], "power")

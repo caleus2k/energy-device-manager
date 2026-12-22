@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1-alpha – 2026-12-19
+
+- Fixed incompatible recorder filter combination reported on HA Core 2026.11.1: request explicit IDs, then apply our existing sum-statistic metadata check.
+- Added two adapter regression tests with simulated HA APIs. 22 Node and 16 Python tests pass.
+- Updated source provenance and versioned panel asset to avoid stale cache. No intentionally copied third-party code.
+- A successful live scan and server write in this release are pending.
+
 ## 0.2.0-alpha – 2026-12-19
 
 - Version 0.1.1 mobile layout, manual write and native Energy dashboard entry confirmed by the project initiator on actual HA.

@@ -58,7 +58,9 @@ class Bridge:
                                     "disabled_by": device.disabled_by}
         energy_ids = {key for key, state in states.items()
                       if state["attributes"].get("device_class") == "energy"}
-        stats = await async_list_statistic_ids(self.hass, statistic_ids=energy_ids, statistic_type="sum") if energy_ids else []
+        # Recorder accepts either explicit IDs or a statistic-type filter, not both.
+        # The detector independently requires has_sum=True on the returned metadata.
+        stats = await async_list_statistic_ids(self.hass, statistic_ids=energy_ids) if energy_ids else []
         if not isinstance(stats, list) or any(not isinstance(item, dict) or "statistic_id" not in item for item in stats):
             raise SafetyError("Unsupported statistic metadata.")
         # Detect changes during recorder access; never build a write on stale prefs.

@@ -1,6 +1,6 @@
 # Source provenance / Herkunftsnachweis
 
-Versions 0.1.0, 0.1.1 and 0.2.0 · recorded 2026-12-19
+Versions 0.1.0, 0.1.1, 0.2.0 and 0.2.1 · recorded 2026-12-19
 
 This document records the actual origin of the contents in this initial
 development archive, including consulted APIs. The design was requested by
@@ -41,7 +41,18 @@ Python port and extension of our own 0.1.1 JavaScript detector. The frontend
 now uses the server for authoritative detection and writes; the earlier
 pure JavaScript functions remain for regression tests/mock fixtures.
 API contracts were researched separately; see A11–A19 below. The exact
-0.2.0 adapter compatibility has not been verified in a live HA instance.
+0.2.0 adapter loaded on HA 2026.11.1; the initial read failed at the recorder filter call.
+
+## 0.2.1 revision
+
+The project initiator supplied a real-world HA 2026.11.1 traceback identifying
+an incompatible combination of recorder ID and statistic-type filters.
+A20 confirms the filter contract in the upstream development branch. We
+changed our own adapter to request only specific IDs and retained the
+existing independent has_sum check. The new adapter regression tests model
+that restriction using fictional fixtures. No upstream source was copied;
+the private traceback and device data are not distributed. Version 0.2.1
+still requires a successful live scan and write-path test.
 
 ## Per-file origin (all lines unless stated otherwise)
 
@@ -54,12 +65,13 @@ API contracts were researched separately; see A11–A19 below. The exact
 | static/logic.js | New discovery, validation and partial-update logic | A6, A7, A8, A9, A10 | MIT |
 | static/panel.js | New UI, CSS and orchestration | A1, A6, A7, A9, A10, A11 | MIT |
 | engine.py | Original server logic and internal port of project JS | A6–A10 | MIT |
-| runtime.py | Original HA adapter | A9, A11–A19 | MIT |
+| runtime.py | Original HA adapter | A9, A11–A20 | MIT |
 | tests/test_engine.py | Original tests / fictional data | — | MIT |
+| tests/test_runtime.py | Original adapter regression tests / fictional data | A19, A20 | MIT |
 | tests/*.js, tests/mock-panel.html, tests/browser_smoke.py | New tests and fixtures; mock data is fictional | A1, A7, A9, A10 | MIT |
 | package.json | New project metadata; standard Node ESM/test configuration | — | MIT |
 | LICENSE and custom_components/energy_device_manager/LICENSE | Standard MIT template, copyright notice provisional; integration copy retained for standalone installation | L1 | MIT |
-| README.md, README.de.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md, CHANGELOG.md, ROADMAP.md, .gitignore | New prose/configuration | A1–A19, L1–L4 | MIT |
+| README.md, README.de.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md, CHANGELOG.md, ROADMAP.md, .gitignore | New prose/configuration | A1–A20, L1–L4 | MIT |
 | custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration | — | MIT |
 | licenses/Apache-2.0.txt and custom_components/energy_device_manager/licenses/Apache-2.0.txt | Unmodified standard Apache license text for informational upstream reference, obtained from system common license files | L2, L3 | Apache-2.0 (license text) |
 
@@ -97,6 +109,7 @@ attribution.
 | A17 | Secondary API overview (not an implementation source): https://opendeep.wiki/home-assistant/core/data-history.energy-management | Energy preferences manager data and update contract; not relied on as exact revision |
 | A18 | Home Assistant Contributors: https://contributors.home-assistant.io/blog/2026/09/30/probatio-validation-engine/ | HA-provided voluptuous-compatible validation alias |
 | A19 | Home Assistant Core: https://github.com/home-assistant/core/blob/dev/homeassistant/components/recorder/statistics.py | Async Python statistics metadata interface |
+| A20 | Home Assistant Core: https://github.com/home-assistant/core/blob/dev/homeassistant/components/recorder/table_managers/statistics_meta.py | Mutually exclusive ID and statistic-type filter contract, independently confirmed by the user's traceback on Core 2026.11.1 |
 
 ## License references
 

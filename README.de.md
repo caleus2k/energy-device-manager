@@ -1,6 +1,6 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Version 0.2.0-alpha – 19.12.2026 · unveröffentlichte Testversion**
+**Version 0.2.1-alpha – 19.12.2026 · unveröffentlichte Testversion**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
@@ -20,7 +20,14 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 6. Öffne den Seitenleisteneintrag mit einem Administratorkonto. Lade den
    Browser ggf. vollständig neu oder schließe und öffne die Companion-App.
 
-## Neu in 0.2.0
+## Fehlerkorrektur 0.2.1
+
+Die Version 0.2.0 wurde auf Core 2026.11.1 geladen, der Recorder lehnte jedoch
+die gleichzeitige Angabe von Statistik-ID- und Typfilter ab. Die korrigierte
+Version fragt nur die relevanten IDs ab und kontrolliert danach weiterhin
+die Summenstatistik. Es ist keine Neueinrichtung der Integration notwendig.
+
+## Neu seit 0.2.0
 
 - Serverseitiger Scan nach dem HA-Start und alle 60 Sekunden, auch bei
   geschlossenem Browser. Die Anzeige liest den letzten Scan alle 30 Sekunden.
@@ -80,9 +87,10 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 ## Grenzen und Sicherheit
 
 Die Version 0.1.1 (Layout, Aufnehmen eines Verbrauchers und Prüfung im
-nativen Dashboard) wurde auf der Zielinstanz erfolgreich getestet. 0.2.0
-hat eine neue serverseitige Schreiblogik, die **noch nicht in einer laufenden
-HA-Instanz getestet wurde**. 22 JavaScript- und 14 Python-Tests mit simulierten
+nativen Dashboard) wurde auf der Zielinstanz erfolgreich getestet. In 0.2.0
+wurde der Recorder-Fehler im Live-Test gefunden. Ein erfolgreicher Live-Scan
+und die neue serverseitige Schreiblogik von 0.2.1 sind **noch nicht bestätigt**.
+22 JavaScript- und 16 Python-Tests mit simulierten
 Daten sind erfolgreich; Python-Syntaxprüfung ebenfalls. Kein echter
 Chromium-/Mobile-Rendering-Test dieser Version.
 

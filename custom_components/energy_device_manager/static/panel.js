@@ -33,7 +33,7 @@ const messages = {
     failed: "Daten konnten nicht geladen werden. Keine automatische Änderung.",
     writeFailed: "Speichern oder Überprüfen fehlgeschlagen. Prüfe zuerst die Energie-Einstellungen, bevor du es erneut versuchst.",
     noPermission: "Diese Oberfläche ist nur für Administratoren verfügbar.",
-    mode: "Betriebsmodus", local: "Alpha 0.2.0",
+    mode: "Betriebsmodus", local: "Alpha 0.2.1",
     manual: "Manuell", notify: "Benachrichtigen", auto: "Automatisch (mit Freigabe)",
     modeHelp: "Manuell: selbst hinzufügen. Benachrichtigen: neue passende Sensoren melden. Automatisch: nur einzeln freigegebene Sensoren hinzufügen.",
     changeMode: "Modus speichern", confirmAuto: "Automatik aktivieren?",
@@ -74,7 +74,7 @@ const messages = {
     failed: "Unable to load data. No automatic changes.",
     writeFailed: "Saving or verification failed. Check Energy settings before attempting another write.",
     noPermission: "This panel is only available to administrators.",
-    mode: "Operating mode", local: "Alpha 0.2.0",
+    mode: "Operating mode", local: "Alpha 0.2.1",
     manual: "Manual", notify: "Notify", auto: "Automatic (approval required)",
     modeHelp: "Manual: add yourself. Notify: report new suitable sensors. Automatic: add only individually approved sensors.",
     changeMode: "Save mode", confirmAuto: "Enable automatic mode?",
@@ -588,6 +588,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("energy-device-manager-panel-v020")) {
-  customElements.define("energy-device-manager-panel-v020", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v021")) {
+  customElements.define("energy-device-manager-panel-v021", EnergyDeviceManagerPanel);
 }

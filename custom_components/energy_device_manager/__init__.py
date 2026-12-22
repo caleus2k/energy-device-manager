@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from .runtime import manage, start_controller, stop_controller
 
 DOMAIN = "energy_device_manager"
-ASSET_URL = "/energy_device_manager_assets/0.2.0"
+ASSET_URL = "/energy_device_manager_assets/0.2.1"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -37,7 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await panel_custom.async_register_panel(
             hass,
             frontend_url_path=DOMAIN,
-            webcomponent_name="energy-device-manager-panel-v020",
+            webcomponent_name="energy-device-manager-panel-v021",
             sidebar_title="Energy Device Manager",
             sidebar_icon="mdi:lightning-bolt",
             module_url=f"{ASSET_URL}/panel.js",

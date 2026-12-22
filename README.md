@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**0.2.0-alpha · 2026-12-19 · unpublished development preview**
+**0.2.1-alpha · 2026-12-19 · unpublished development preview**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
@@ -48,8 +48,10 @@ complete step-by-step test procedure.
 ## Safety and limitations
 
 HA 2026.11.1 installation, mobile panel and manual Energy dashboard write
-were confirmed by the project initiator for version 0.1.1. The **new 0.2.0
-server adapter has not been tested on running Home Assistant**. The private
+were confirmed by the project initiator for version 0.1.1. Version 0.2.0
+loaded but its initial scan failed due to incompatible recorder filters.
+Version 0.2.1 corrects that call; a successful live scan and write are
+**not yet verified**. The private
 energy manager API may change; its exact target source revision could not be
 retrieved. The integration uses shape and signature guards, rechecks
 preferences, updates only the consumer list, and verifies the result.
@@ -72,13 +74,12 @@ separate settings store remains available for a future reinstall.
 ## Tests
 
 - `npm test`: 22 Node logic and simulated DOM tests; no npm install.
-- `python -m unittest discover -s tests -p 'test_*.py'`: 14 HA-independent
-  server engine tests (mock bridge).
+- `python -m unittest discover -s tests -p 'test_*.py'`: 16 Python tests (14 engine tests and 2 adapter regression tests with simulated HA APIs).
 - `python -m compileall -q custom_components`: syntax check.
 - Optional browser smoke test with simulated HA data:
   `python tests/browser_smoke.py` (separately installed Playwright and
   Chromium required). Actual Chromium executable was unavailable; not run.
-- Real 0.2.0 HA integration, mobile browser and concurrency testing remain
+- Successful 0.2.1 HA scan, write, mobile browser and concurrency testing remain
   pending. The manifest's temporary documentation URL points to the official
   Energy documentation. Replace with EDM project docs and confirm maintainer
   identity and licensing before publication.
