@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-alpha – 2026-12-19
+
+- Version 0.1.1 mobile layout, manual write and native Energy dashboard entry confirmed by the project initiator on actual HA.
+- Server-side 60-second scanning, persistent settings and HA notices, manual/notify/individually approved automatic modes.
+- Serialized writes, one-time fingerprint-bound approvals, rechecks and verification; no blind retries.
+- 22 Node tests and 14 HA-independent Python tests passed; actual 0.2.0 HA and browser testing pending.
+- Source and API provenance updated; no intentionally imported external source.
+
 ## 0.1.1-alpha – 2026-12-19
 
 - User-reported mobile overlapping text in 0.1.0 addressed with a single bounded scroll surface, single-column mobile rows, stable controls and deferred updates during active scroll. Actual mobile rendering still needs a retest on the target device.

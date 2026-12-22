@@ -2,7 +2,7 @@
 
 ## Redistributed code or assets
 
-None intentionally included in releases 0.1.0 and 0.1.1. No external runtime libraries,
+None intentionally included in releases 0.1.0, 0.1.1 and 0.2.0. No external runtime libraries,
 vendor JavaScript, CSS, fonts, artwork, or Home Assistant source files are
 bundled. This project uses its own implementation, calls Home Assistant APIs,
 and uses the theme supplied by the existing Home Assistant frontend.
@@ -17,6 +17,7 @@ and uses the theme supplied by the existing Home Assistant frontend.
   https://github.com/home-assistant/frontend/blob/dev/LICENSE.md
   A copy of the Apache license text is included for reference in
   licenses/Apache-2.0.txt.
+- Probatio — Franck Nijhof, MIT license, supplied by HA Core 2026.9+ under the compatibility import `voluptuous`; not distributed by EDM. https://probatio.frenck.dev/project/license/
 - Python and browser APIs — provided by the host; not bundled.
 - Node.js (built-in test runner), Python (syntax checking), and optional
   Playwright/Chromium (browser smoke test) are development tools used or

@@ -3,10 +3,11 @@
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EDM test fixture only</title></head>
 <body style="margin:0">
-<energy-device-manager-panel-v011></energy-device-manager-panel-v011>
+<energy-device-manager-panel-v020></energy-device-manager-panel-v020>
 <script type="module">
 import "../custom_components/energy_device_manager/static/panel.js";
-const panel = document.querySelector("energy-device-manager-panel-v011");
+import {inspectSensors} from "../custom_components/energy_device_manager/static/logic.js";
+const panel = document.querySelector("energy-device-manager-panel-v020");
 const a = (friendly_name,state,device_class="energy",unit="kWh",state_class="total_increasing") =>
   ({state,attributes:{friendly_name,device_class,unit_of_measurement:unit,state_class}});
 window.fixture = {
@@ -22,7 +23,7 @@ window.fixture = {
     "sensor.fernseher":a("Fernseher","71","power","W","measurement"),
     "sensor.kueche":a("Küche Steckdose","3.4"),
   },
-  writes: [],
+  writes: [], mode:"notify", ignored:[], approved:[],
   failWrite: false,
 };
 const devices = () => Object.keys(fixture.states).map(id => ({
@@ -37,17 +38,24 @@ panel.hass = {
   states:fixture.states,
   async callWS(message) {
     switch (message.type) {
-      case "energy/get_prefs": return structuredClone(fixture.prefs);
-      case "config/entity_registry/list": return entities();
-      case "config/device_registry/list": return devices();
-      case "recorder/list_statistic_ids": return Object.keys(fixture.states).filter(id=>id!=="sensor.kueche").map(id=>({
-        statistic_id:id,has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"
-      }));
-      case "energy/save_prefs":
-        fixture.writes.push(structuredClone(message));
-        if (fixture.failWrite) throw Error("Simulated network failure");
-        fixture.prefs.device_consumption = structuredClone(message.device_consumption);
-        return structuredClone(fixture.prefs);
+      case "energy_device_manager/manage": {
+        const id=message.entity_id;
+        if(message.action==="ignore") fixture.ignored.push(id);
+        if(message.action==="restore") fixture.ignored=fixture.ignored.filter(v=>v!==id);
+        if(message.action==="configure") {fixture.mode=message.mode; if(fixture.mode!=="auto") fixture.approved=[];}
+        if(message.action==="approve") fixture.approved.push(id);
+        if(message.action==="revoke") fixture.approved=fixture.approved.filter(v=>v!==id);
+        if(message.action==="add") {
+          fixture.writes.push(structuredClone(message));
+          if(fixture.failWrite) throw Error("Simulated network failure");
+          fixture.prefs.device_consumption.push({stat_consumption:id});
+        }
+        const stats=Object.keys(fixture.states).filter(id=>id!=="sensor.kueche").map(id=>({
+          statistic_id:id,has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"}));
+        return {mode:fixture.mode,ignored:[...fixture.ignored],approved:[...fixture.approved],
+          last_scan:new Date().toISOString(),last_error:null,position:fixture.prefs.device_consumption.length-1,
+          rows:inspectSensors(fixture.states,entities(),devices(),stats,fixture.prefs).map(row=>({...row,stable:true}))};
+      }
       case "energy/validate":
         return {device_consumption:fixture.prefs.device_consumption.map(()=>[])};
       default: throw Error("Unexpected request");

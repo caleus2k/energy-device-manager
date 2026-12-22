@@ -3,6 +3,7 @@
 // Minimal in-process DOM stand-in for testing interactions, not browser rendering.
 import test from "node:test";
 import assert from "node:assert/strict";
+import {inspectSensors} from "../custom_components/energy_device_manager/static/logic.js";
 
 class Node {
   constructor(tag = "element") { this.tag = tag; this.children = []; this.listeners = {}; this.style = {}; this.textContent = ""; }
@@ -25,7 +26,7 @@ const storage = new Map();
 Object.defineProperty(globalThis,"localStorage",{value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},configurable:true});
 await import("../custom_components/energy_device_manager/static/panel.js");
 
-const Panel = customElements.get("energy-device-manager-panel-v011");
+const Panel = customElements.get("energy-device-manager-panel-v020");
 const find = (node, fn) => fn(node)?node:node.children.map(child=>find(child,fn)).find(Boolean);
 const button = (node, label) => find(node, n=>n.tag==="button"&&n.textContent===label);
 const settle = () => new Promise(resolve=>setImmediate(resolve));
@@ -35,7 +36,7 @@ function fixture(admin=true, fail=false) {
   const panel=new Panel();
   const data={
     prefs:{energy_sources:[],device_consumption:[],fixed_costs:[{number_amount:12.10}]},
-    writes:[]
+    writes:[], mode:"notify", ignored:[], approved:[]
   };
   panel.isConnected=true;
   panel.hass = {
@@ -45,15 +46,24 @@ function fixture(admin=true, fail=false) {
     }}},
     async callWS(message){
       switch(message.type) {
-        case "energy/get_prefs": return structuredClone(data.prefs);
-        case "config/entity_registry/list": return [{entity_id:"sensor.washer",device_id:"w",platform:"demo"}];
-        case "config/device_registry/list": return [{id:"w",name:"Washer"}];
-        case "recorder/list_statistic_ids": return [{statistic_id:"sensor.washer",has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"}];
-        case "energy/save_prefs":
-          data.writes.push(message);
-          if(fail) throw Error("simulated failure");
-          data.prefs.device_consumption=structuredClone(message.device_consumption);
-          return structuredClone(data.prefs);
+        case "energy_device_manager/manage": {
+          const id=message.entity_id;
+          if(message.action==="ignore") data.ignored.push(id);
+          if(message.action==="restore") data.ignored=data.ignored.filter(v=>v!==id);
+          if(message.action==="configure") {data.mode=message.mode; if(data.mode!=="auto") data.approved=[];}
+          if(message.action==="approve") data.approved.push(id);
+          if(message.action==="revoke") data.approved=data.approved.filter(v=>v!==id);
+          if(message.action==="add") {
+            data.writes.push(message);
+            if(fail) throw Error("simulated failure");
+            data.prefs.device_consumption.push({stat_consumption:id});
+          }
+          return {mode:data.mode,ignored:[...data.ignored],approved:[...data.approved],
+            last_scan:"2026-12-19T19:00:00Z",last_error:null,position:0,
+            rows:inspectSensors(this.states,[{entity_id:"sensor.washer",device_id:"w",platform:"demo"}],
+              [{id:"w",name:"Washer"}],[{statistic_id:"sensor.washer",has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"}],data.prefs)
+                .map(row=>({...row,stable:true}))};
+        }
         case "energy/validate": return {device_consumption:[[]]};
         default: throw Error("Unknown request");
       }
@@ -69,10 +79,12 @@ test("panel requires consent, supports ignore/restore, writes once and verifies"
     assert.equal(panel.loaded,true);
     assert.equal(data.writes.length,0);
     button(panel.root,"Ignorieren").click();
+    await settle();
     assert.equal(panel.ignored.has("sensor.washer"),true);
     assert.equal(button(panel.root,"Wiederherstellen"),undefined);
     panel.selectFilter("ignored");
     button(panel.root,"Wiederherstellen").click();
+    await settle();
     panel.selectFilter("available");
     button(panel.root,"Hinzufügen").click();
     assert.equal(panel.confirmation.open,true);
@@ -155,5 +167,29 @@ test("marked export is never offered as a consumer", async()=>{
     assert.equal(button(panel.root,"Hinzufügen"),undefined);
     assert.ok(find(panel.root,n=>n.textContent==="Washer Energieeinspeisung"));
     assert.equal(data.writes.length,0);
+  } finally {panel.disconnectedCallback();}
+});
+
+test("automatic mode and sensor approval both require explicit confirmation",async()=>{
+  const {panel,data}=fixture();
+  try {
+    await settle();
+    panel.ui.modeSelect.value="auto";
+    panel.ui.modeButton.click();
+    assert.equal(data.mode,"notify");
+    button(panel.confirmation,"Abbrechen").click();
+    panel.ui.modeButton.click();
+    button(panel.confirmation,"Modus speichern").click();
+    await settle();
+    assert.equal(data.mode,"auto");
+    button(panel.root,"Automatik freigeben").click();
+    assert.equal(data.approved.length,0);
+    button(panel.confirmation,"Automatik freigeben").click();
+    await settle();
+    assert.deepEqual(data.approved,["sensor.washer"]);
+    assert.equal(data.writes.length,0);
+    button(panel.root,"Freigabe zurückziehen").click();
+    await settle();
+    assert.deepEqual(data.approved,[]);
   } finally {panel.disconnectedCallback();}
 });

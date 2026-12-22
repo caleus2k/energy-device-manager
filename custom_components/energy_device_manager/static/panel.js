@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 // Original UI. Home Assistant panel and WebSocket API references: PROVENANCE.md.
-import { checkedPreferences, inspectSensors, prepareAddition, verifyAddition, groupSensors, formatReading } from "./logic.js";
+import { groupSensors, formatReading } from "./logic.js";
 
 const messages = {
   de: {
@@ -33,9 +33,16 @@ const messages = {
     failed: "Daten konnten nicht geladen werden. Keine automatische Änderung.",
     writeFailed: "Speichern oder Überprüfen fehlgeschlagen. Prüfe zuerst die Energie-Einstellungen, bevor du es erneut versuchst.",
     noPermission: "Diese Oberfläche ist nur für Administratoren verfügbar.",
-    mode: "Manuelle Freigabe", local: "Lokale Vorschau · Alpha 0.1.1",
-    help: "Die Liste wird automatisch alle 30 Sekunden aktualisiert, solange diese Seite geöffnet ist. Es wird nichts ohne Bestätigung hinzugefügt.",
-    ignoreHelp: "Die Ignorierliste gilt für diesen Browser und dieses Benutzerkonto.",
+    mode: "Betriebsmodus", local: "Alpha 0.2.0",
+    manual: "Manuell", notify: "Benachrichtigen", auto: "Automatisch (mit Freigabe)",
+    modeHelp: "Manuell: selbst hinzufügen. Benachrichtigen: neue passende Sensoren melden. Automatisch: nur einzeln freigegebene Sensoren hinzufügen.",
+    changeMode: "Modus speichern", confirmAuto: "Automatik aktivieren?",
+    autoCaution: "Nur einzeln freigegebene, eindeutig geeignete Sensoren werden beim nächsten Scan hinzugefügt. Ohne Freigabe wird nichts verändert.",
+    approve: "Automatik freigeben", revoke: "Freigabe zurückziehen", approved: "Für nächsten Scan freigegeben",
+    approveCaution: "Bestätige, dass dieser Sensor ausschließlich einen noch nicht erfassten Einzelverbrauch misst. Die Freigabe gilt einmalig für diesen Sensor.",
+    settingsSaved: "Einstellung gespeichert.", waiting: "Warte auf ersten serverseitigen Scan …",
+    help: "Der Server prüft alle 60 Sekunden, auch bei geschlossener Oberfläche. Die Anzeige aktualisiert sich alle 30 Sekunden.",
+    ignoreHelp: "Die Ignorierliste wird zentral in Home Assistant gespeichert. Frühere browserlokale Einträge werden nicht automatisch übernommen.",
     details: "Hinweis", back: "Zurück", menu: "Menü öffnen",
   },
   en: {
@@ -67,9 +74,16 @@ const messages = {
     failed: "Unable to load data. No automatic changes.",
     writeFailed: "Saving or verification failed. Check Energy settings before attempting another write.",
     noPermission: "This panel is only available to administrators.",
-    mode: "Manual approval", local: "Local preview · Alpha 0.1.1",
-    help: "The list refreshes every 30 seconds while this page is open. Nothing is added without confirmation.",
-    ignoreHelp: "The ignore list is specific to this browser and user account.",
+    mode: "Operating mode", local: "Alpha 0.2.0",
+    manual: "Manual", notify: "Notify", auto: "Automatic (approval required)",
+    modeHelp: "Manual: add yourself. Notify: report new suitable sensors. Automatic: add only individually approved sensors.",
+    changeMode: "Save mode", confirmAuto: "Enable automatic mode?",
+    autoCaution: "Only individually approved, unambiguous sensors will be added on the next scan. Nothing changes without approval.",
+    approve: "Approve automatic addition", revoke: "Revoke approval", approved: "Approved for next scan",
+    approveCaution: "Confirm this sensor measures only a previously uncounted individual load. Approval is single use.",
+    settingsSaved: "Setting saved.", waiting: "Waiting for initial server scan …",
+    help: "The server scans every 60 seconds, even with this page closed. The display refreshes every 30 seconds.",
+    ignoreHelp: "Ignored sensors are stored centrally in Home Assistant. Old browser-local entries are not migrated automatically.",
     details: "Notice", back: "Back", menu: "Open menu",
   }
 };
@@ -113,7 +127,8 @@ button.quiet {border:none; background:none; color:var(--secondary-text-color,#52
 .notice.success {border-left:4px solid var(--success-color,#219653);}
 .toolbar {padding:12px; border-bottom:1px solid var(--divider-color,#e4eaed);}
 .toolbar input {flex:1 1 220px; width:100%; min-width:0; padding:10px; background:var(--primary-background-color,#f5f7f8); color:inherit; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
-.toolbar select {flex:0 1 auto; max-width:100%; font:inherit; color:inherit; background:var(--card-background-color,#fff); padding:10px; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
+.toolbar select,.mode-control select {flex:0 1 auto; max-width:100%; font:inherit; color:inherit; background:var(--card-background-color,#fff); padding:10px; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
+.mode-control {padding:12px;margin-bottom:12px;} .mode-control label {display:block;font-weight:650;margin-bottom:6px;} .mode-control p {font-size:12px;margin-top:8px;} .mode-control select {min-width:0;max-width:100%;} .mode-control .actions {align-items:stretch;}
 .list {padding:0 12px; min-width:0;}
 .device-group {padding:13px 0 7px; border-bottom:1px solid var(--divider-color,#dbe4e7); min-width:0;}
 .device-group:last-child {border-bottom:0;}
@@ -173,7 +188,9 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.status = "";
     this.statusType = "";
     this.ignored = new Set();
-    this.ignoreKey = null;
+    this.mode = "notify";
+    this.settingsLoaded = false;
+    this.approved = new Set();
     this.loaded = false;
     this.requested = false;
   }
@@ -214,11 +231,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
       this.render();
       return;
     }
-    this.ignoreKey = "energy_device_manager:v1:" + user.id;
-    try {
-      const loaded = JSON.parse(localStorage.getItem(this.ignoreKey) || "[]");
-      if (Array.isArray(loaded)) this.ignored = new Set(loaded.filter(v => typeof v === "string"));
-    } catch { /* Private browsing may disable storage. Session still works. */ }
     void this.refresh();
   }
 
@@ -240,32 +252,37 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     return b;
   }
 
-  async loadSnapshot() {
+  async call(action, options = {}) {
     if (!this._hass?.user?.is_admin) throw new Error(this.t.noPermission);
-    const call = (type, options = {}) => this._hass.callWS({type, ...options});
-    const [prefs, entities, devices, stats] = await Promise.all([
-      call("energy/get_prefs"), call("config/entity_registry/list"),
-      call("config/device_registry/list"), call("recorder/list_statistic_ids", {statistic_type:"sum"})
-    ]);
-    checkedPreferences(prefs);
-    if (![entities, devices, stats].every(Array.isArray)) throw new Error("Unsupported registry or statistics response.");
-    return {prefs, rows: inspectSensors(this._hass.states, entities, devices, stats, prefs)};
+    return this._hass.callWS({type:"energy_device_manager/manage", action, ...options});
   }
 
-  async refresh() {
+  applySnapshot(snapshot) {
+    if (!snapshot || !Array.isArray(snapshot.rows) || !Array.isArray(snapshot.ignored) ||
+        !Array.isArray(snapshot.approved) || !["manual","notify","auto"].includes(snapshot.mode)) {
+      throw new Error("Unsupported server response");
+    }
+    this.settingsLoaded = true;
+    this.rows = snapshot.rows;
+    this.mode = snapshot.mode;
+    this.ignored = new Set(snapshot.ignored);
+    this.approved = new Set(snapshot.approved);
+    this.loaded = !!snapshot.last_scan && !snapshot.last_error;
+    this.status = snapshot.last_error || (snapshot.last_scan
+      ? this.t.refreshOk + " · " + new Date(snapshot.last_scan).toLocaleTimeString(this._hass.language)
+      : this.t.waiting);
+    this.statusType = snapshot.last_error ? "error" : "";
+  }
+
+  async refresh(scan = false) {
     if (!this.isConnected || this.busy || !this._hass?.user?.is_admin) return;
     this.busy = true;
     this.status = this.t.loading;
     this.statusType = "";
     this.render();
     try {
-      const snapshot = await this.loadSnapshot();
-      this.rows = snapshot.rows;
-      this.prefs = snapshot.prefs;
-      this.loaded = true;
-      this.status = this.t.refreshOk + " · " + new Date().toLocaleTimeString(this._hass.language);
+      this.applySnapshot(await this.call(scan ? "scan" : "status"));
     } catch (error) {
-      this.prefs = null;
       this.loaded = false;
       this.rows = [];
       this.status = this.t.failed + " " + (error?.message || "");
@@ -276,12 +293,53 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     }
   }
 
-  changeIgnore(row, ignore) {
+  async update(action, options) {
     if (this.busy) return;
-    if (ignore) this.ignored.add(row.id);
-    else this.ignored.delete(row.id);
-    try { if (this.ignoreKey) localStorage.setItem(this.ignoreKey, JSON.stringify([...this.ignored])); } catch {}
-    this.render(true);
+    this.busy = true;
+    this.render();
+    try {
+      this.applySnapshot(await this.call(action,options));
+      if (this.statusType !== "error") {
+        this.status = this.t.settingsSaved;
+        this.statusType = "success";
+      }
+    } catch (error) {
+      this.status = this.t.failed + " " + (error?.message || "");
+      this.statusType = "error";
+    } finally {
+      this.busy = false;
+      this.render(true);
+    }
+  }
+
+  changeIgnore(row, ignore) {
+    void this.update(ignore ? "ignore" : "restore", {entity_id:row.id});
+  }
+
+  ask(title, caution, action, confirmLabel, row = null) {
+    if (this.busy) return;
+    const actions = element("div", null, "actions");
+    actions.append(this.btn(this.t.cancel, () => this.confirmation.close()),
+      this.btn(confirmLabel, () => {this.confirmation.close(); action();}, "primary"));
+    const children = [element("h2", title)];
+    if (row) children.push(element("div", row.name, "name"), element("div", row.id, "muted"));
+    children.push(element("p", caution), actions);
+    this.confirmation.replaceChildren(...children);
+    this.confirmation.showModal();
+  }
+
+  changeMode(mode) {
+    if (mode === this.mode) return;
+    const action = () => void this.update("configure", {mode});
+    if (mode === "auto") this.ask(this.t.confirmAuto, this.t.autoCaution, action, this.t.changeMode);
+    else action();
+  }
+
+  approve(row) {
+    if (!this.loaded || this.mode !== "auto" || !row.stable || row.ambiguous ||
+        this.displayedStatus(row) !== "available") return;
+    this.ask(this.t.approve, this.t.approveCaution,
+      () => void this.update("approve", {entity_id:row.id}), this.t.approve, row);
   }
 
   displayedStatus(row) {
@@ -321,30 +379,17 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.statusType = "";
     this.render();
     try {
-      // Re-read just before issuing the single partial update. Never send a stale
-      // list from the UI, or retry a failed write with guessed API arguments.
-      const current = await this.loadSnapshot();
-      const finalPrefs = checkedPreferences(await this._hass.callWS({type:"energy/get_prefs"}));
-      if (JSON.stringify(finalPrefs) !== JSON.stringify(current.prefs)) {
-        throw new Error("Energy preferences changed during review; no write sent.");
-      }
-      const request = prepareAddition(finalPrefs, current.rows, id);
-      await this._hass.callWS(request);
-      const after = await this.loadSnapshot();
-      this.prefs = after.prefs;
-      this.rows = after.rows;
-      this.loaded = true;
-      if (!verifyAddition(current.prefs, after.prefs, id)) {
+      const after = await this.call("add", {entity_id:id});
+      this.applySnapshot(after);
+      if (!this.loaded || this.rows.find(row => row.id === id)?.status !== "added") {
         this.status = this.t.verifyWarning;
         this.statusType = "error";
       } else {
         this.status = this.t.saved;
         this.statusType = "success";
-        // Validation is post-write and advisory; it does not silently undo data.
         try {
           const validation = await this._hass.callWS({type:"energy/validate"});
-          const position = after.prefs.device_consumption.findIndex(item => item.stat_consumption === id);
-          const issues = validation?.device_consumption?.[position];
+          const issues = validation?.device_consumption?.[after.position];
           if (!Array.isArray(issues)) throw new Error("Unknown validation reply");
           if (issues.length) this.status = this.t.validationWarning;
         } catch { this.status = this.t.validationUnavailable; }
@@ -392,7 +437,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     const actions = element("div", null, "actions");
     const link = element("a", t.energy, "control");
     link.href = "/config/energy";
-    const refresh = this.btn(t.refresh, () => void this.refresh(), "primary");
+    const refresh = this.btn(t.refresh, () => void this.refresh(true), "primary");
     actions.append(link, refresh);
     intro.append(introText, actions); main.append(intro);
     const summary = element("div", null, "summary");
@@ -406,6 +451,20 @@ class EnergyDeviceManagerPanel extends HTMLElement {
       metrics.set(filter,{card,number});
     }
     main.append(summary);
+    const modeControl = element("section",null,"surface mode-control");
+    const modeLabel = element("label",t.mode);
+    const modeSelect = element("select");
+    modeSelect.setAttribute("aria-label",t.mode);
+    for (const key of ["manual","notify","auto"]) {
+      const opt = element("option",t[key]); opt.value = key; modeSelect.append(opt);
+    }
+    modeSelect.value = this.mode;
+    const modeButton = this.btn(t.changeMode,() => this.changeMode(modeSelect.value));
+    const modeActions = element("div",null,"actions");
+    modeActions.append(modeSelect,modeButton);
+    modeControl.append(modeLabel,modeActions,element("p",t.modeHelp));
+    main.append(modeControl);
+
     const notice = element("div", "", "notice");
     notice.setAttribute("role","status"); notice.setAttribute("aria-live","polite"); main.append(notice);
     const surface = element("section", null, "surface");
@@ -427,7 +486,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     main.append(surface, element("footer", t.help + " " + t.ignoreHelp));
     scroll.append(main);
     this.root.replaceChildren(header,scroll);
-    this.ui = {language:t,scroll,refresh,metrics,notice,input,select,list};
+    this.ui = {language:t,scroll,refresh,metrics,notice,input,select,list,modeSelect,modeButton};
     this.rowSignature = null;
   }
 
@@ -450,6 +509,12 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.ui.notice.textContent = this.status || t.help;
     this.ui.notice.className = "notice " + this.statusType;
     this.ui.refresh.disabled = this.busy;
+    if (this.ui.modeSelect.currentMode !== this.mode) {
+      this.ui.modeSelect.value = this.mode;
+      this.ui.modeSelect.currentMode = this.mode;
+    }
+    this.ui.modeSelect.disabled = this.busy || !this.settingsLoaded;
+    this.ui.modeButton.disabled = this.busy || !this.settingsLoaded;
     this.ui.list.setAttribute("aria-busy",String(this.busy));
     this.ui.select.value = this.filter;
     // Keep the search element mounted (and focused) through refreshes.
@@ -470,10 +535,10 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     const groups = groupSensors(rows);
     // Compare only displayed data, not raw long-decimal readings. A refresh
     // with identical visible content does not touch the DOM at all.
-    const signature = JSON.stringify([this.filter,this.loaded,groups.map(group =>
+    const signature = JSON.stringify([this.filter,this.loaded,this.mode,groups.map(group =>
       [group.key,group.name,group.integration,group.rows.map(row => [
         row.id,row.name,formatReading(row.value,row.unit,this._hass?.language),
-        this.displayedStatus(row),row.reason,row.ambiguous
+        this.displayedStatus(row),row.reason,row.ambiguous,row.stable,this.approved.has(row.id)
       ])]
     )]);
     if (signature === this.rowSignature) return;
@@ -503,6 +568,12 @@ class EnergyDeviceManagerPanel extends HTMLElement {
         if (status === "ignored") buttons.append(this.btn(t.restore,() => this.changeIgnore(row,false)));
         else if (!["added","used","companion"].includes(status)) {
           if (status === "available" && this.loaded) buttons.append(this.btn(t.add,() => this.openConfirmation(row),"primary"));
+          if (this.approved.has(row.id)) {
+            detail.append(element("div",t.approved,"muted"));
+            buttons.append(this.btn(t.revoke,() => void this.update("revoke",{entity_id:row.id})));
+          } else if (status === "available" && this.loaded && this.mode === "auto" && row.stable && !row.ambiguous) {
+            buttons.append(this.btn(t.approve,() => this.approve(row)));
+          }
           buttons.append(this.btn(t.ignore,() => this.changeIgnore(row,true),"quiet"));
         }
         item.append(name,detail,buttons); card.append(item);
@@ -517,6 +588,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("energy-device-manager-panel-v011")) {
-  customElements.define("energy-device-manager-panel-v011", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v020")) {
+  customElements.define("energy-device-manager-panel-v020", EnergyDeviceManagerPanel);
 }

@@ -36,10 +36,10 @@ try:
         page.get_by_role("button", name="Abbrechen").click()
         assert page.evaluate("fixture.writes.length") == 0
         row.get_by_role("button", name="Ignorieren").click()
-        page.locator("select").select_option("ignored")
+        page.get_by_label("Sensorstatus auswählen").select_option("ignored")
         expect(row.get_by_role("button", name="Wiederherstellen")).to_be_visible()
         row.get_by_role("button", name="Wiederherstellen").click()
-        page.locator("select").select_option("available")
+        page.get_by_label("Sensorstatus auswählen").select_option("available")
         if path := os.environ.get("EDM_SCREENSHOT"):
             page.screenshot(path=path, full_page=True)
         row.get_by_role("button", name="Hinzufügen", exact=True).click()
@@ -50,13 +50,13 @@ try:
         assert page.evaluate("fixture.prefs.device_consumption[0].name") == "Trockner Keller"
         assert page.evaluate("fixture.prefs.energy_sources[0].stat_energy_from") == "sensor.haus"
         assert page.evaluate("fixture.prefs.fixed_costs[0].number_amount") == 12.10
-        page.locator("select").select_option("added")
+        page.get_by_label("Sensorstatus auswählen").select_option("added")
         expect(row.get_by_text("Eingebunden",exact=True)).to_be_visible()
         page.set_viewport_size({"width":390,"height":844})
-        page.locator("select").select_option("all")
+        page.get_by_label("Sensorstatus auswählen").select_option("all")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.evaluate("""() => {
-            const panel=document.querySelector('energy-device-manager-panel-v011');
+            const panel=document.querySelector('energy-device-manager-panel-v020');
             const root=panel.shadowRoot;
             const scroll=root.querySelector('.scroll-region');
             const header=root.querySelector('header');
@@ -65,14 +65,14 @@ try:
                 scroll.scrollWidth <= scroll.clientWidth+1;
         }""")
         page.evaluate("""() => {
-            const panel=document.querySelector('energy-device-manager-panel-v011');
+            const panel=document.querySelector('energy-device-manager-panel-v020');
             window.originalScroll=panel.shadowRoot.querySelector('.scroll-region');
             window.originalInput=panel.shadowRoot.querySelector('input');
         }""")
         page.get_by_role("button",name="Aktualisieren",exact=True).click()
         expect(page.get_by_text("Daten aktuell", exact=False)).to_be_visible()
         assert page.evaluate("""() => {
-            const root=document.querySelector('energy-device-manager-panel-v011').shadowRoot;
+            const root=document.querySelector('energy-device-manager-panel-v020').shadowRoot;
             return root.querySelector('.scroll-region')===window.originalScroll &&
               root.querySelector('input')===window.originalInput;
         }""")

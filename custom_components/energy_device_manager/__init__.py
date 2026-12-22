@@ -8,13 +8,15 @@ No external implementation copied; see PROVENANCE.md.
 
 from pathlib import Path
 
-from homeassistant.components import frontend, panel_custom
+from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from .runtime import manage, start_controller, stop_controller
+
 DOMAIN = "energy_device_manager"
-ASSET_URL = "/energy_device_manager_assets/0.1.1"
+ASSET_URL = "/energy_device_manager_assets/0.2.0"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -27,20 +29,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await hass.http.async_register_static_paths([route])
         runtime["assets_registered"] = True
 
-    await panel_custom.async_register_panel(
-        hass,
-        frontend_url_path=DOMAIN,
-        webcomponent_name="energy-device-manager-panel-v011",
-        sidebar_title="Energy Device Manager",
-        sidebar_icon="mdi:lightning-bolt",
-        module_url=f"{ASSET_URL}/panel.js",
-        require_admin=True,
-        config={},
-    )
+    if not runtime.get("command_registered"):
+        websocket_api.async_register_command(hass, manage)
+        runtime["command_registered"] = True
+    await start_controller(hass, runtime)
+    try:
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=DOMAIN,
+            webcomponent_name="energy-device-manager-panel-v020",
+            sidebar_title="Energy Device Manager",
+            sidebar_icon="mdi:lightning-bolt",
+            module_url=f"{ASSET_URL}/panel.js",
+            require_admin=True,
+            config={},
+        )
+    except Exception:
+        await stop_controller(runtime)
+        raise
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Remove the UI without altering the user's energy preferences."""
+    await stop_controller(hass.data.get(DOMAIN, {}))
     frontend.async_remove_panel(hass, DOMAIN)
     return True

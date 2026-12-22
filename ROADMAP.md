@@ -5,18 +5,21 @@ The project maintainer decides the release milestones.
 ## 0.1.x – verify and stabilize
 - [x] Local installable alpha source and first tests
 - [x] User-confirmed installation, panel and read-only scan of 0.1.0
-- [ ] Verify 0.1.1 layout and actual write path on target HA
+- [x] Verify 0.1.1 mobile layout and actual write path on target HA
 - [ ] Compare live preferences and validation response with mock contracts
 - [ ] Verify desktop/mobile rendering and accessibility
 - [ ] Retest duplicate situations with actual Shelly and Zigbee2MQTT devices
 - [ ] Evaluate atomic update strategy and document behavior on concurrent edits
 
 ## 0.2 – persistent discovery
-- [ ] Server-side event-driven detection after device/entity addition
-- [ ] Persistent HA-side ignore/approval list and notices
-- [ ] Optional Home Assistant and configurable local Gotify notifications
+- [x] Server-side periodic detection (startup + 60 seconds)
+- [ ] Optional event-driven fast discovery
+- [x] Persistent HA-side ignore/approval list and notices
+- [x] Native Home Assistant notifications
+- [ ] Configurable local Gotify notifications
 - [ ] Distinguish genuine loads from generation and overlapping submetering
-- [ ] Optional carefully guarded auto-add mode with explicit allowlist
+- [x] Optional carefully guarded auto-add mode with one-time explicit approvals
+- [ ] Validate version 0.2.0 server adapter and modes in actual HA
 
 ## 0.3 – power-to-energy helper support
 - [ ] Reuse existing native integration helper before creating another
