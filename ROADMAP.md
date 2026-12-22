@@ -1,0 +1,31 @@
+# Roadmap
+
+The project maintainer decides the release milestones.
+
+## 0.1.x – verify and stabilize
+- [x] Local installable alpha source and first tests
+- [ ] Test installation and panel on HA 2026.11.1
+- [ ] Compare live preferences and validation response with mock contracts
+- [ ] Verify desktop/mobile rendering and accessibility
+- [ ] Retest duplicate situations with actual Shelly and Zigbee2MQTT devices
+- [ ] Evaluate atomic update strategy and document behavior on concurrent edits
+
+## 0.2 – persistent discovery
+- [ ] Server-side event-driven detection after device/entity addition
+- [ ] Persistent HA-side ignore/approval list and notices
+- [ ] Optional Home Assistant and configurable local Gotify notifications
+- [ ] Distinguish genuine loads from generation and overlapping submetering
+- [ ] Optional carefully guarded auto-add mode with explicit allowlist
+
+## 0.3 – power-to-energy helper support
+- [ ] Reuse existing native integration helper before creating another
+- [ ] Choose calculation method based on measurement pattern
+- [ ] Verify compatible units, history and restart behavior
+- [ ] Provide power pairing only when matching is unambiguous
+
+## Public release
+- [ ] Confirm project name, rights holder, maintainer GitHub handle and MIT licensing
+- [ ] Create public repository and own HTTPS docs/issue tracker URLs
+- [ ] License audit and source attribution review (including AI-assisted code)
+- [ ] CI, real Home Assistant integration tests and support policy
+- [ ] Verify current HACS / Home Assistant Marketplace requirements, then submit

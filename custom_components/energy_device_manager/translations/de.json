@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy Device Manager",
+        "description": "Installiert eine lokale Administrator-Oberfläche zur Erkennung von Energiesensoren. Das Energie-Dashboard wird nur nach deiner ausdrücklichen Bestätigung geändert."
+      }
+    },
+    "abort": {
+      "already_configured": "Energy Device Manager ist bereits eingerichtet.",
+      "single_instance_allowed": "Eine Installation ist ausreichend."
+    }
+  }
+}

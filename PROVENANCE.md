@@ -1,0 +1,94 @@
+# Source provenance / Herkunftsnachweis
+
+Version 0.1.0 · recorded 2026-12-19
+
+This document records the actual origin of the contents in this initial
+development archive, including consulted APIs. The design was requested by
+the project initiator. The implementation and documentation were generated
+for this project with ChatGPT assistance. No human authorship or exclusive
+copyright ownership of AI-generated material is asserted by this record.
+
+## Copied or adapted source code ledger
+
+**No intentionally copied or adapted third-party source code in this release.**
+No code was taken from EnergyCalc, PowerCalc, Auto Utility Meter, or any of
+the earlier comparable projects. Those projects were considered as examples
+of existing functionality, not as implementation sources.
+
+Use of an API identifier, required JSON field, method signature, or
+protocol message is documented below as interface use. Common idioms may
+coincide with other code; no exhaustive similarity search was performed.
+The standard MIT license text is reproduced from the standard license
+template, not from another project's source code.
+
+## Per-file origin (all lines unless stated otherwise)
+
+| Files | Origin | API/reference IDs | SPDX |
+| --- | --- | --- | --- |
+| custom_components/energy_device_manager/__init__.py | New implementation | A1, A2, A3 | MIT |
+| custom_components/energy_device_manager/config_flow.py | New implementation | A3, A4 | MIT |
+| custom_components/energy_device_manager/manifest.json | New configuration using required HA keys; temporary official energy docs link | A3, A5 | MIT |
+| strings.json and translations/en.json, translations/de.json (inside component folder) | New English/German text and protocol structure | A4 | MIT |
+| static/logic.js | New discovery, validation and partial-update logic | A6, A7, A8, A9, A10 | MIT |
+| static/panel.js | New UI, CSS and orchestration | A1, A6, A7, A9, A10 | MIT |
+| tests/*.js, tests/mock-panel.html, tests/browser_smoke.py | New tests and fixtures; mock data is fictional | A1, A7, A9, A10 | MIT |
+| package.json | New project metadata; standard Node ESM/test configuration | — | MIT |
+| LICENSE and custom_components/energy_device_manager/LICENSE | Standard MIT template, copyright notice provisional; integration copy retained for standalone installation | L1 | MIT |
+| README.md, README.de.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md, CHANGELOG.md, ROADMAP.md, .gitignore | New prose/configuration | A1–A10, L1–L3 | MIT |
+| custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration | — | MIT |
+| licenses/Apache-2.0.txt and custom_components/energy_device_manager/licenses/Apache-2.0.txt | Unmodified standard Apache license text for informational upstream reference, obtained from system common license files | L2, L3 | Apache-2.0 (license text) |
+
+The static files and fixtures contain no third-party graphics, fonts,
+bundles, or music. The UI uses Home Assistant's theme variables and the
+browser's installed fonts.
+
+## Technical references consulted (2026-12-19)
+
+These references describe interfaces. Some are moving development branches;
+we could not retrieve the exact v2026.11.1 source snapshots or verify commit
+hashes in the research environment. This is explicitly not a claim that the
+exact target version was tested. Do not represent these links as copied-code
+attribution.
+
+| ID | Owner / reference | Use |
+| --- | --- | --- |
+| A1 | Home Assistant Contributors: https://contributors.home-assistant.io/frontend/custom-ui/panel/ | Custom element properties and admin-only panel registration/unload |
+| A2 | Home Assistant Contributors: https://contributors.home-assistant.io/blog/2024/06/18/async_register_static_paths/ | StaticPathConfig and nonblocking static route registration |
+| A3 | Home Assistant Contributors: https://contributors.home-assistant.io/core/integrations/manifest/ | Integration fields, dependencies, config flow, manifest version |
+| A4 | Home Assistant Contributors: https://contributors.home-assistant.io/core/integrations/config-flow/ | Config flow contract; one instance |
+| A5 | Home Assistant Contributors: https://contributors.home-assistant.io/glossary/custom-integration/ | Custom integration distribution and version requirement |
+| A6 | Home Assistant: https://www.home-assistant.io/docs/energy/faq/ | Appropriate sensor classes, statistics requirements, power vs energy |
+| A7 | Home Assistant frontend, dev branch, src/data/energy.ts: https://github.com/home-assistant/frontend/blob/dev/src/data/energy.ts | energy/get_prefs, energy/save_prefs (top-level partial fields), energy/validate, device_consumption and stat_consumption field contracts |
+| A8 | Home Assistant frontend issue #28326: https://github.com/home-assistant/frontend/issues/28326 | Confirms existing consumption entry structure incl. optional metadata |
+| A9 | Home Assistant Core recorder, dev branch: https://github.com/home-assistant/core/blob/dev/homeassistant/components/recorder/websocket_api.py and https://github.com/home-assistant/core/blob/dev/homeassistant/components/recorder/statistics.py | recorder/list_statistic_ids, statistic_type sum, metadata fields |
+| A10 | Paulus Schoutsen's API notes: https://github.com/balloob/llm-skills/blob/main/home-assistant/references/python_api.md | Names of config/entity_registry/list and config/device_registry/list |
+
+## License references
+
+- L1: Open Source Initiative, MIT License: https://opensource.org/license/mit
+- L2: Home Assistant Core license: https://github.com/home-assistant/core/blob/dev/LICENSE.md
+- L3: Home Assistant frontend license: https://github.com/home-assistant/frontend/blob/dev/LICENSE.md ; Apache standard license: https://www.apache.org/licenses/LICENSE-2.0
+
+## Rules for any future imported or adapted line
+
+1. Identify upstream repository, copyright owner, exact file, immutable commit
+   permalink and exact original lines; verify the license at that revision,
+   including file-specific exceptions and NOTICES.
+2. Verify whether rights permit the exact intended use and distribution.
+   If a license is absent, uncertain or incompatible, do not import the code
+   without explicit permission or a suitable alternative.
+3. Preserve notices and the complete required license text; record what was
+   changed. Respect attribution, source distribution and other obligations
+   for the actual license, not a blanket assumption that "open source" means
+   freely reusable under MIT.
+4. Add a source marker adjacent to the borrowed block and a ledger entry
+   mapping downstream file + lines (or stable marker) to upstream file + lines.
+   For modified code, list all adapted blocks as well.
+5. Maintain THIRD_PARTY_NOTICES.md and the appropriate licenses/ files. Review
+   both with every release. Document new direct dependencies and their licenses.
+6. Record AI assistance and references. Review and test code; attribution is not
+   a substitute for permission, nor a legal guarantee.
+
+Suggested ledger columns for the first future import:
+downstream path and lines | upstream author | exact commit URL | upstream
+lines | SPDX license | unchanged/adapted | required notices | verification date.

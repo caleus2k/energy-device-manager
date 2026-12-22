@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EDM test fixture only</title></head>
+<body style="margin:0">
+<energy-device-manager-panel></energy-device-manager-panel>
+<script type="module">
+import "../custom_components/energy_device_manager/static/panel.js";
+const panel = document.querySelector("energy-device-manager-panel");
+const a = (friendly_name,state,device_class="energy",unit="kWh",state_class="total_increasing") =>
+  ({state,attributes:{friendly_name,device_class,unit_of_measurement:unit,state_class}});
+window.fixture = {
+  prefs: {
+    energy_sources:[{type:"grid",stat_energy_from:"sensor.haus"}],
+    device_consumption:[{stat_consumption:"sensor.trockner",name:"Trockner Keller"}],
+    fixed_costs:[{period:"month",number_amount:12.10}]
+  },
+  states: {
+    "sensor.waschmaschine":a("Waschmaschine","13.52"),
+    "sensor.trockner":a("Trockner","9.51"),
+    "sensor.haus":a("Haus Stromzähler","982.6"),
+    "sensor.fernseher":a("Fernseher","71","power","W","measurement"),
+    "sensor.kueche":a("Küche Steckdose","3.4"),
+  },
+  writes: [],
+  failWrite: false,
+};
+const devices = () => Object.keys(fixture.states).map(id => ({
+  id, name:fixture.states[id].attributes.friendly_name
+}));
+const entities = () => Object.keys(fixture.states).map(id => ({
+  entity_id:id,device_id:id,platform:"demo",disabled_by:null
+}));
+panel.hass = {
+  language:"de",
+  user:{id:"test-admin",is_admin:!location.search.includes("nonadmin")},
+  states:fixture.states,
+  async callWS(message) {
+    switch (message.type) {
+      case "energy/get_prefs": return structuredClone(fixture.prefs);
+      case "config/entity_registry/list": return entities();
+      case "config/device_registry/list": return devices();
+      case "recorder/list_statistic_ids": return Object.keys(fixture.states).filter(id=>id!=="sensor.kueche").map(id=>({
+        statistic_id:id,has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"
+      }));
+      case "energy/save_prefs":
+        fixture.writes.push(structuredClone(message));
+        if (fixture.failWrite) throw Error("Simulated network failure");
+        fixture.prefs.device_consumption = structuredClone(message.device_consumption);
+        return structuredClone(fixture.prefs);
+      case "energy/validate":
+        return {device_consumption:fixture.prefs.device_consumption.map(()=>[])};
+      default: throw Error("Unexpected request");
+    }
+  }
+};
+</script>
+</body></html>

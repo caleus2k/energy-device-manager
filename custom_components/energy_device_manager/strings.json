@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy Device Manager",
+        "description": "Install a local administrator panel to discover energy sensors. Energy dashboard settings are only changed after your explicit confirmation."
+      }
+    },
+    "abort": {
+      "already_configured": "Energy Device Manager is already installed.",
+      "single_instance_allowed": "Only one installation is necessary."
+    }
+  }
+}

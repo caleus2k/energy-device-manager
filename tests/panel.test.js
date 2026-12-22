@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
+// Minimal in-process DOM stand-in for testing interactions, not browser rendering.
+import test from "node:test";
+import assert from "node:assert/strict";
+
+class Node {
+  constructor(tag = "element") { this.tag = tag; this.children = []; this.listeners = {}; this.style = {}; this.textContent = ""; }
+  attachShadow() { return this.shadowRoot = new Node("shadow"); }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
+  setAttribute(name, value) { this[name] = value; }
+  addEventListener(name, fn) { this.listeners[name] = fn; }
+  showModal() { this.open = true; }
+  close() { this.open = false; }
+  click() { if (!this.disabled) this.listeners.click?.(); }
+}
+globalThis.HTMLElement = Node;
+globalThis.document = {createElement: tag => new Node(tag)};
+globalThis.customElements = {
+  items:new Map(), get(name){return this.items.get(name);},
+  define(name, klass){this.items.set(name,klass);}
+};
+const storage = new Map();
+Object.defineProperty(globalThis,"localStorage",{value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},configurable:true});
+await import("../custom_components/energy_device_manager/static/panel.js");
+
+const Panel = customElements.get("energy-device-manager-panel");
+const find = (node, fn) => fn(node)?node:node.children.map(child=>find(child,fn)).find(Boolean);
+const button = (node, label) => find(node, n=>n.tag==="button"&&n.textContent===label);
+const settle = () => new Promise(resolve=>setImmediate(resolve));
+
+function fixture(admin=true, fail=false) {
+  const panel=new Panel();
+  const data={
+    prefs:{energy_sources:[],device_consumption:[],fixed_costs:[{number_amount:12.10}]},
+    writes:[]
+  };
+  panel.isConnected=true;
+  panel.hass = {
+    language:"de", user:{id:"unit-test",is_admin:admin},
+    states:{"sensor.washer":{state:"3.4",attributes:{
+      friendly_name:"Washer",device_class:"energy",state_class:"total_increasing",unit_of_measurement:"kWh"
+    }}},
+    async callWS(message){
+      switch(message.type) {
+        case "energy/get_prefs": return structuredClone(data.prefs);
+        case "config/entity_registry/list": return [{entity_id:"sensor.washer",device_id:"w",platform:"demo"}];
+        case "config/device_registry/list": return [{id:"w",name:"Washer"}];
+        case "recorder/list_statistic_ids": return [{statistic_id:"sensor.washer",has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"}];
+        case "energy/save_prefs":
+          data.writes.push(message);
+          if(fail) throw Error("simulated failure");
+          data.prefs.device_consumption=structuredClone(message.device_consumption);
+          return structuredClone(data.prefs);
+        case "energy/validate": return {device_consumption:[[]]};
+        default: throw Error("Unknown request");
+      }
+    }
+  };
+  panel.connectedCallback();
+  return {panel,data};
+}
+test("panel requires consent, supports ignore/restore, writes once and verifies",async ()=>{
+  const {panel,data}=fixture();
+  try {
+    await settle();
+    assert.equal(panel.loaded,true);
+    assert.equal(data.writes.length,0);
+    button(panel.root,"Ignorieren").click();
+    assert.equal(panel.ignored.has("sensor.washer"),true);
+    button(panel.root,"Wiederherstellen").click();
+    button(panel.root,"Hinzufügen").click();
+    assert.equal(panel.confirmation.open,true);
+    button(panel.confirmation,"Abbrechen").click();
+    assert.equal(data.writes.length,0);
+    button(panel.root,"Hinzufügen").click();
+    button(panel.confirmation,"Einzelverbraucher hinzufügen").click();
+    await settle();
+    assert.equal(data.writes.length,1);
+    assert.equal(data.prefs.fixed_costs[0].number_amount,12.10);
+    assert.equal(panel.rows[0].status,"added");
+    assert.equal(panel.statusType,"success");
+    assert.equal(button(panel.root,"Hinzufügen"),undefined);
+  } finally {panel.disconnectedCallback();}
+});
+test("failed write is never silently retried", async()=>{
+  const {panel,data}=fixture(true,true);
+  try{
+    await settle();
+    button(panel.root,"Hinzufügen").click();
+    button(panel.confirmation,"Einzelverbraucher hinzufügen").click();
+    await settle();
+    assert.equal(data.writes.length,1);
+    assert.equal(panel.statusType,"error");
+    assert.equal(panel.loaded,false);
+  } finally {panel.disconnectedCallback();}
+});
+test("non-administrator cannot load or add", async()=>{
+  const {panel,data}=fixture(false);
+  try{
+    await settle();
+    assert.equal(panel.loaded,false);
+    assert.equal(panel.statusType,"error");
+    assert.equal(data.writes.length,0);
+  } finally {panel.disconnectedCallback();}
+});

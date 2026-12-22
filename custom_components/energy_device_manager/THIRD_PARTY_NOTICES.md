@@ -1,0 +1,31 @@
+# Third-party notices
+
+## Redistributed code or assets
+
+None intentionally included in release 0.1.0. No external runtime libraries,
+vendor JavaScript, CSS, fonts, artwork, or Home Assistant source files are
+bundled. This project uses its own implementation, calls Home Assistant APIs,
+and uses the theme supplied by the existing Home Assistant frontend.
+
+## Runtime environment and references
+
+- Home Assistant Core and frontend — The Home Assistant Authors and
+  respective contributors. Published under Apache-2.0. The installed host
+  supplies its own packages, notices and frontend; EDM does not distribute
+  these components. License references:
+  https://github.com/home-assistant/core/blob/dev/LICENSE.md
+  https://github.com/home-assistant/frontend/blob/dev/LICENSE.md
+  A copy of the Apache license text is included for reference in
+  licenses/Apache-2.0.txt.
+- Python and browser APIs — provided by the host; not bundled.
+- Node.js (built-in test runner), Python (syntax checking), and optional
+  Playwright/Chromium (browser smoke test) are development tools used or
+  referenced, not bundled dependencies. The optional smoke test imports
+  Playwright, available under Apache-2.0:
+  https://github.com/microsoft/playwright-python/blob/main/LICENSE
+
+See PROVENANCE.md for the precise consultation ledger and future
+attribution process. The MIT license for EDM does not supersede licenses
+governing external software. The standard MIT template is included as
+LICENSE; the provisional copyright label should be confirmed by the
+maintainer before a public release.
