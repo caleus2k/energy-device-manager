@@ -1,6 +1,6 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Version 0.1.0-alpha – erster lokaler Entwicklungsstand, 19.12.2026**
+**Version 0.1.1-alpha – überarbeitete mobile Oberfläche, 19.12.2026**
 
 ## Installation zum Testen
 
@@ -25,11 +25,22 @@
 6. Der neue Eintrag sollte links in der Seitenleiste erscheinen; öffne ihn
    mit einem Administratorkonto.
 
+## Update von 0.1.0 auf 0.1.1
+
+Ersetze nur den bestehenden Integrationsordner durch den neuen
+`custom_components/energy_device_manager`. Starte Home Assistant Core neu,
+lade Firefox mit Strg+F5 neu und schließe/öffne die Android-App bei Bedarf.
+Die Integration muss nicht entfernt oder neu eingerichtet werden.
+
 ## Was die Alpha kann
 
 EDM liest deine vorhandenen Energiesensoren und Leistungssensoren aus.
 Bei geöffneter Oberfläche werden neue Sensoren im 30-Sekunden-Takt erkannt.
-Du kannst Entitäten suchen, filtern und ignorieren.
+Entitäten sind nach Geräte-ID gruppiert. Standardmäßig erscheinen nur offene
+Verbrauchskandidaten; die übrigen Sensoren bleiben in den Filtern verfügbar.
+Messwerte werden für die Anzeige auf maximal zwei Nachkommastellen gerundet,
+Originaldaten bleiben unverändert. Die mobile Liste hat einen eigenen
+Scrollbereich; die Kopfzeile und Suchfelder bleiben beim Aktualisieren bestehen.
 
 - **Offen:** geeigneter Energiezähler mit Summenstatistik, noch nicht in der
   Energiekonfiguration entdeckt. Vor der Einbindung muss der tatsächliche
@@ -40,6 +51,13 @@ Du kannst Entitäten suchen, filtern und ignorieren.
   Zähler desselben bereits verwendeten Geräts.
 - **Nur Leistung:** ein W-/kW-Sensor, kann nicht direkt als kWh-Sensor verwendet
   werden. Home Assistant kann dafür einen Integrationshelfer anbieten.
+- **Einspeisung / Erzeugung:** Namenshinweise (z. B. Energieeinspeisung,
+  Export, Returned energy) blockieren die direkte Aufnahme als Verbrauch.
+  Die Erkennung ist eine vorsichtige Heuristik und keine sichere Aussage
+  über die tatsächliche Stromrichtung.
+- **Leistung am Energiegerät:** Gerät verfügt über einen Energiezähler; es wird
+  keine automatische Zuordnung oder Umrechnung vorgenommen.
+- **Bereits verwendet:** Entität ist in der Energiekonfiguration referenziert.
 - **Ignoriert:** Ausblenden innerhalb dieser Oberfläche, pro Browser/Konto.
 
 Der Scan ist herstellerunabhängig. Mehrere Entitäten desselben Geräts können
@@ -71,8 +89,11 @@ Zählern darstellen. EDM kann das in dieser Fassung nicht sicher unterscheiden.
 Die Erkennung läuft nur bei geöffneter EDM-Seite. Dauerhafte serverseitige
 Erkennung, automatische Benachrichtigung, vollautomatische Aufnahme und
 automatische kWh-Helfer sind noch nicht implementiert.
-Das ist bewusst der erste, manuell freizugebende Entwicklungsstand.
-Die Zielversion Core 2026.11.1 ist noch nicht praktisch geprüft.
+Der Stand erfordert weiterhin manuelle Freigabe. Installation, Menü und
+Erkennung der Version 0.1.0 wurden auf einer realen Instanz bestätigt.
+Version 0.1.1, mobile Darstellung und tatsächliche Schreibvorgänge sind noch
+nicht auf der Zielinstanz geprüft. 21 automatisierte Logik-/DOM-Tests sind
+erfolgreich; sie ersetzen keinen Test im echten Browser.
 
 Einzelverbraucher werden beim Entfernen von EDM nicht aus dem Energie-
 Dashboard entfernt. Die Dateien in `.storage` werden von EDM nicht direkt

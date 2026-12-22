@@ -22,7 +22,8 @@ export function checkedPreferences(value) {
 }
 
 // Use all source fields, including nested power and battery configurations, as
-// conservative exclusions. No guessed direction based on manufacturer or name.
+// conservative exclusions. Names can only exclude possible export/production;
+// they never establish that an unknown sensor measures consumption.
 function collectSensorIds(value, into) {
   if (typeof value === "string" && value.startsWith("sensor.")) into.add(value);
   else if (value && typeof value === "object") {
@@ -34,6 +35,36 @@ function collectSensorIds(value, into) {
 function isNumeric(state) {
   return typeof state === "string" && state.trim() !== "" &&
     Number.isFinite(Number(state));
+}
+
+// Sensor names are not a direction-of-flow contract. These explicit words
+// only screen out possible generation/export from the write path. Unknown
+// names still require the user's consumption confirmation.
+function possibleExport(id, attributes, entry) {
+  const name = [id, attributes.friendly_name, entry?.name, entry?.original_name]
+    .filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
+  const words = name.replace(/[^\p{L}\p{N}]+/gu, " ");
+  return /(?:einspeis|rückspeis|rueckspeis|gesamteinspeis|energieerzeug|stromerzeug|solarertrag|pv ertrag|export|feed in|feedin|returned energy|energy returned|return energy|energy return|energy generation|generation energy|energy production|production energy|solar yield|pv yield)/u.test(words);
+}
+
+export function formatReading(value, unit, locale) {
+  if (!isNumeric(value)) return "—";
+  try {
+    return new Intl.NumberFormat(locale || "en", {maximumFractionDigits:2}).format(Number(value)) + " " + unit;
+  } catch {
+    return new Intl.NumberFormat("en", {maximumFractionDigits:2}).format(Number(value)) + " " + unit;
+  }
+}
+
+export function groupSensors(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    // Never combine unregistered entities or devices with the same display name.
+    const key = row.deviceId ? "device:" + row.deviceId : "entity:" + row.id;
+    if (!groups.has(key)) groups.set(key, {key, name:row.device || row.name, integration:row.integration, rows:[]});
+    groups.get(key).rows.push(row);
+  }
+  return [...groups.values()];
 }
 
 export function inspectSensors(states, entities, devices, statistics, prefs) {
@@ -74,6 +105,7 @@ export function inspectSensors(states, entities, devices, statistics, prefs) {
     };
     if (consumed.has(id)) [info.status, info.reason] = ["added", "dashboard"];
     else if (sourceIds.has(id) || associated.has(id)) [info.status, info.reason] = ["used", "source"];
+    else if (possibleExport(id, attributes, entry)) [info.status, info.reason] = ["export", "export_hint"];
     else if (kind === "power") [info.status, info.reason] = [
       "power", attributes.state_class === "measurement" && POWER_UNITS.has(unit) ? "power_only" : "attributes"
     ];
@@ -91,12 +123,19 @@ export function inspectSensors(states, entities, devices, statistics, prefs) {
   // Show them all, but explicitly mark the ambiguity for manual confirmation.
   const counts = new Map();
   for (const row of rows) {
-    if (row.deviceId && row.kind === "energy") {
+    if (row.deviceId && row.kind === "energy" && !["export","used"].includes(row.status)) {
       counts.set(row.deviceId, (counts.get(row.deviceId) || 0) + 1);
     }
   }
   for (const row of rows) {
     row.ambiguous = row.status === "available" && (counts.get(row.deviceId) || 0) > 1;
+    // A power entity on a device with an existing or eligible energy counter
+    // needs no new helper by default. This is not a claim that the two match.
+    if (row.status === "power" && row.deviceId &&
+        rows.some(other => other.deviceId === row.deviceId && other.kind === "energy" &&
+          ["available", "added", "used"].includes(other.status))) {
+      [row.status, row.reason] = ["companion", "companion_power"];
+    }
   }
   return rows.sort((a, b) => (a.device || a.name).localeCompare(b.device || b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }

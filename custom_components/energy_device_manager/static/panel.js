@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 // Original UI. Home Assistant panel and WebSocket API references: PROVENANCE.md.
-import { checkedPreferences, inspectSensors, prepareAddition, verifyAddition } from "./logic.js";
+import { checkedPreferences, inspectSensors, prepareAddition, verifyAddition, groupSensors, formatReading } from "./logic.js";
 
 const messages = {
   de: {
@@ -11,7 +11,11 @@ const messages = {
     used: "Bereits verwendet", ignored: "Ignoriert", all: "Alle", search: "Gerät oder Entität suchen",
     empty: "Keine passenden Sensoren.", loading: "Lese Geräte und Energiekonfiguration …",
     add: "Hinzufügen", ignore: "Ignorieren", restore: "Wiederherstellen",
-    device: "Gerät", choose: "Sensor auswählen", refreshOk: "Daten aktuell",
+    device: "Gerät", choose: "Sensorstatus auswählen", refreshOk: "Daten aktuell",
+    export: "Einspeisung / Erzeugung", export_hint: "Der Sensorname deutet auf Einspeisung oder Erzeugung hin. Kein direktes Hinzufügen als Verbrauch.",
+    companion: "Leistung am Energiegerät", companion_power: "Am Gerät gibt es bereits einen Energiezähler. Keine automatische Zuordnung oder Umrechnung.",
+    noOpen: "Keine offenen Verbrauchssensoren. Weitere Sensoren sind über die Filter verfügbar.",
+    detailsShow: "Entitäts-ID",
     dashboard: "Als Einzelverbraucher im Energie-Dashboard vorhanden.",
     source: "In der Energiekonfiguration bereits verwendet.",
     attributes: "Einheit oder Sensorattribute sind nicht geeignet.",
@@ -29,7 +33,7 @@ const messages = {
     failed: "Daten konnten nicht geladen werden. Keine automatische Änderung.",
     writeFailed: "Speichern oder Überprüfen fehlgeschlagen. Prüfe zuerst die Energie-Einstellungen, bevor du es erneut versuchst.",
     noPermission: "Diese Oberfläche ist nur für Administratoren verfügbar.",
-    mode: "Manuelle Freigabe", local: "Lokale Vorschau · Alpha 0.1.0",
+    mode: "Manuelle Freigabe", local: "Lokale Vorschau · Alpha 0.1.1",
     help: "Die Liste wird automatisch alle 30 Sekunden aktualisiert, solange diese Seite geöffnet ist. Es wird nichts ohne Bestätigung hinzugefügt.",
     ignoreHelp: "Die Ignorierliste gilt für diesen Browser und dieses Benutzerkonto.",
     details: "Hinweis", back: "Zurück", menu: "Menü öffnen",
@@ -41,7 +45,11 @@ const messages = {
     used: "Already used", ignored: "Ignored", all: "All", search: "Search devices or entities",
     empty: "No matching sensors.", loading: "Reading devices and energy preferences …",
     add: "Add", ignore: "Ignore", restore: "Restore",
-    device: "Device", choose: "Choose sensor", refreshOk: "Up to date",
+    device: "Device", choose: "Filter sensor status", refreshOk: "Up to date",
+    export: "Export / generation", export_hint: "The sensor name suggests export or generation. Direct addition as consumption is blocked.",
+    companion: "Power on metered device", companion_power: "The device has an energy counter. No automatic pairing or conversion.",
+    noOpen: "No available consumption sensors. Other sensors are available via the filters.",
+    detailsShow: "Entity ID",
     dashboard: "Already listed as an individual consumer.",
     source: "Already referenced in energy preferences.",
     attributes: "Unsupported unit or sensor attributes.",
@@ -59,7 +67,7 @@ const messages = {
     failed: "Unable to load data. No automatic changes.",
     writeFailed: "Saving or verification failed. Check Energy settings before attempting another write.",
     noPermission: "This panel is only available to administrators.",
-    mode: "Manual approval", local: "Local preview · Alpha 0.1.0",
+    mode: "Manual approval", local: "Local preview · Alpha 0.1.1",
     help: "The list refreshes every 30 seconds while this page is open. Nothing is added without confirmation.",
     ignoreHelp: "The ignore list is specific to this browser and user account.",
     details: "Notice", back: "Back", menu: "Open menu",
@@ -67,52 +75,80 @@ const messages = {
 };
 
 const css = `
-:host {display:block; min-height:100%; color:var(--primary-text-color,#202b32); background:var(--primary-background-color,#f3f6f7); font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);}
+:host {
+  display:block; position:relative; width:100%;
+  height:100vh; height:100dvh; max-height:100%; min-height:0;
+  overflow:hidden; isolation:isolate;
+  color:var(--primary-text-color,#202b32);
+  background:var(--primary-background-color,#f3f6f7);
+  font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);
+}
 * {box-sizing:border-box}
-header {display:flex; align-items:center; gap:14px; padding:16px 24px; min-height:64px; background:var(--app-header-background-color,var(--primary-color,#1976a4)); color:var(--app-header-text-color,#fff);}
-header strong {font-size:20px; font-weight:650;}
-header button {background:none; color:inherit; border:0; font-size:24px; padding:4px; display:none;}
-header small {margin-left:auto; opacity:.9;}
-main {max-width:1250px; margin:auto; padding:30px 24px 60px;}
-.intro {display:flex; gap:18px; align-items:center; justify-content:space-between; margin-bottom:22px;}
-h1 {font-size:clamp(23px,3vw,34px); margin:0 0 6px; letter-spacing:-.7px;}
-p {margin:0; line-height:1.55; color:var(--secondary-text-color,#586976);}
-.actions,.toolbar,.row-actions {display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+.frame {display:flex; flex-direction:column; height:100%; min-height:0; width:100%; overflow:hidden; background:var(--primary-background-color,#f3f6f7);}
+header {position:relative; flex:0 0 auto; display:flex; align-items:center; gap:12px; padding:12px 24px; min-height:56px; background:var(--primary-background-color,#f3f6f7); color:var(--primary-text-color,#202b32); border-bottom:1px solid var(--divider-color,#d7e1e4);}
+header strong {font-size:19px; font-weight:650; overflow-wrap:anywhere; min-width:0;}
+header button {background:none; color:inherit; border:0; font-size:24px; padding:4px; display:none; flex:none;}
+header small {margin-left:auto; color:var(--secondary-text-color,#586976);}
+.scroll-region {position:relative; flex:1 1 0; min-height:0; min-width:0; width:100%; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; background:var(--primary-background-color,#f3f6f7);}
+main {width:100%; max-width:1100px; margin:0 auto; padding:22px 24px 40px;}
+.intro {display:flex; gap:14px; align-items:center; justify-content:space-between; margin-bottom:16px;}
+h1 {font-size:clamp(22px,3vw,30px); margin:0 0 4px; letter-spacing:-.4px;}
+p {margin:0; line-height:1.45; color:var(--secondary-text-color,#586976);}
+.actions,.toolbar,.row-actions {display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0;}
 button,input,a.control {font:inherit;}
 button,a.control {border:1px solid var(--divider-color,#d7e1e4); padding:9px 13px; border-radius:9px; cursor:pointer; color:var(--primary-text-color,#24333d); background:var(--card-background-color,#fff); text-decoration:none;}
-button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid var(--primary-color,#1680bc); outline-offset:2px;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:3px solid var(--primary-color,#1680bc); outline-offset:2px;}
 button:hover,a.control:hover {border-color:var(--primary-color,#1680bc);}
 button:disabled {opacity:.55; cursor:not-allowed;}
 button.primary {background:var(--primary-color,#1680bc); color:white; border-color:transparent; font-weight:600;}
 button.quiet {border:none; background:none; color:var(--secondary-text-color,#52616a); padding:9px 5px;}
-.summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px;}
-.metric,.surface {background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#dbe4e7); border-radius:14px;}
-.metric {padding:17px 18px; text-align:left; cursor:pointer;}
-.metric .n {font-size:27px; font-weight:700; display:block; margin-top:9px;}
-.metric.active {border:2px solid var(--primary-color,#1680bc); padding:16px 17px;}
-.metric .l {font-size:13px; color:var(--secondary-text-color,#52616a);}
-.notice {padding:11px 15px; border-radius:9px; margin-bottom:18px; border:1px solid var(--divider-color,#dbe4e7); background:var(--card-background-color,#fff); font-size:14px; overflow-wrap:anywhere;}
+.summary {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px;}
+.metric,.surface {background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#dbe4e7); border-radius:12px;}
+.metric {padding:11px 12px; text-align:left; cursor:pointer; min-width:0;}
+.metric .n {font-size:25px; font-weight:700; display:block; margin-top:3px; line-height:1.15;}
+.metric.active {border-color:var(--primary-color,#1680bc); box-shadow:inset 0 0 0 1px var(--primary-color,#1680bc);}
+.metric .l {font-size:12px; color:var(--secondary-text-color,#52616a); overflow-wrap:anywhere;}
+.notice {padding:9px 12px; border-radius:9px; margin-bottom:12px; border:1px solid var(--divider-color,#dbe4e7); background:var(--card-background-color,#fff); font-size:13px; overflow-wrap:anywhere;}
 .notice.error {border-left:4px solid var(--error-color,#b63d36);}
 .notice.success {border-left:4px solid var(--success-color,#219653);}
-.toolbar {padding:14px; border-bottom:1px solid var(--divider-color,#e4eaed);}
-.toolbar input {flex:1; min-width:190px; padding:11px; background:var(--primary-background-color,#f5f7f8); color:inherit; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
-.toolbar select {font:inherit; color:inherit; background:var(--card-background-color,#fff); padding:10px; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
-.list {padding:0 14px;}
-.item {display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.55fr) auto; align-items:center; gap:18px; padding:18px 4px; border-bottom:1px solid var(--divider-color,#e3e9eb);}
-.item:last-child {border-bottom:0;}
-.name {font-weight:650; overflow-wrap:anywhere;}
-.muted {font-size:12px; color:var(--secondary-text-color,#687580); overflow-wrap:anywhere; margin-top:4px;}
-.status {font-size:13px; font-weight:600; color:var(--secondary-text-color,#687580);}
+.toolbar {padding:12px; border-bottom:1px solid var(--divider-color,#e4eaed);}
+.toolbar input {flex:1 1 220px; width:100%; min-width:0; padding:10px; background:var(--primary-background-color,#f5f7f8); color:inherit; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
+.toolbar select {flex:0 1 auto; max-width:100%; font:inherit; color:inherit; background:var(--card-background-color,#fff); padding:10px; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
+.list {padding:0 12px; min-width:0;}
+.device-group {padding:13px 0 7px; border-bottom:1px solid var(--divider-color,#dbe4e7); min-width:0;}
+.device-group:last-child {border-bottom:0;}
+.device-header {display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:0 0 4px; min-width:0;}
+.device-name {font-size:16px; font-weight:700; margin:0; overflow-wrap:anywhere;}
+.device-integration {font-size:12px; color:var(--secondary-text-color,#687580);}
+.item {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,auto); align-items:start; gap:12px; padding:10px 0; min-width:0;}
+.item + .item {border-top:1px solid var(--divider-color,#e3e9eb);}
+.item > * {min-width:0;}
+.name {font-size:14px; font-weight:600; overflow-wrap:anywhere;}
+.reading {font-size:15px; font-weight:650; margin-top:3px; font-variant-numeric:tabular-nums;}
+.entity-id {font-size:11px; color:var(--secondary-text-color,#687580); overflow-wrap:anywhere; margin-top:4px; line-height:1.35;}
+.muted {font-size:12px; color:var(--secondary-text-color,#687580); overflow-wrap:anywhere; margin-top:3px; line-height:1.4;}
+.status {font-size:12px; font-weight:650; color:var(--secondary-text-color,#687580);}
 .status.available {color:var(--success-color,#218253);}
 .status.review,.status.power {color:var(--warning-color,#a06b1c);}
-.row-actions {justify-content:flex-end;}
-.empty {padding:32px 10px; text-align:center; color:var(--secondary-text-color,#687580);}
-footer {padding:15px 3px; font-size:12px; color:var(--secondary-text-color,#687580); line-height:1.5;}
-dialog {background:var(--card-background-color,#fff); color:var(--primary-text-color,#202b32); border:1px solid var(--divider-color,#dbe4e7); border-radius:16px; max-width:min(520px,calc(100vw - 32px)); padding:25px;}
+ .row-actions {justify-content:flex-end; align-items:center; align-self:start;}
+.list[aria-busy="true"] .row-actions button {opacity:.55;pointer-events:none;}
+.empty {padding:24px 10px; text-align:center; color:var(--secondary-text-color,#687580);}
+footer {padding:12px 3px; font-size:12px; color:var(--secondary-text-color,#687580); line-height:1.45;}
+dialog {background:var(--card-background-color,#fff); color:var(--primary-text-color,#202b32); border:1px solid var(--divider-color,#dbe4e7); border-radius:16px; width:min(520px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:80vh; overflow:auto; padding:20px;}
 dialog::backdrop {background:#0b182c88;}
 dialog h2 {margin-top:0;}
-dialog .actions {justify-content:flex-end;margin-top:22px;}
-@media(max-width:720px) {header {padding:12px 16px;} header button {display:block;} header small {display:none;} main {padding:22px 14px 40px;} .intro {align-items:start;flex-direction:column;} .summary {grid-template-columns:repeat(2,minmax(0,1fr));} .item {grid-template-columns:minmax(0,1fr) auto; gap:10px;} .item > .detail {grid-row:2;grid-column:1/-1;} .row-actions {grid-column:2;grid-row:1;} .row-actions button {font-size:13px;padding:8px;} }
+dialog .actions {justify-content:flex-end;margin-top:18px;}
+@media(max-width:720px) {
+  header {padding:8px 14px;} header button {display:block;} header strong {font-size:17px;} header small {display:none;}
+  main {padding:14px 12px 24px;} .intro {align-items:stretch;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .intro p {font-size:13px;} .actions button,.actions a {font-size:13px;}
+  .summary {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .toolbar {gap:6px;padding:10px;} .toolbar input,.toolbar select {flex:1 1 100%;width:100%;}
+  .item {display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 0;}
+  .item > * {width:100%;} .row-actions {justify-content:flex-start;align-self:stretch;}
+  .row-actions button {font-size:13px;padding:8px 12px;min-height:36px;} .row-actions:empty {display:none;}
+  .device-group {padding:11px 0 5px;}
+}
 `;
 
 function element(tag, value = null, className = "") {
@@ -128,7 +164,10 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.attachShadow({mode: "open"});
     this.rows = [];
     this.prefs = null;
-    this.filter = "all";
+    this.filter = "available";
+    this.scrollingUntil = 0;
+    this.scrollTimer = null;
+    this.rowSignature = null;
     this.query = "";
     this.busy = false;
     this.status = "";
@@ -146,14 +185,18 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   connectedCallback() {
     if (!this.root) this.build();
     this.timer = setInterval(() => {
-      if (!this.confirmation.open && !this.busy) void this.refresh();
+      if (!this.confirmation.open && !this.busy && Date.now() >= this.scrollingUntil) void this.refresh();
     }, 30000);
-    this.start();
+    if (this.requested) void this.refresh();
+    else this.start();
   }
 
   disconnectedCallback() {
     clearInterval(this.timer);
+    clearTimeout(this.scrollTimer);
     this.timer = null;
+    this.scrollTimer = null;
+    this.scrollingUntil = 0;
   }
 
   set hass(value) {
@@ -181,7 +224,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
 
   build() {
     const style = element("style", css);
-    this.root = element("div");
+    this.root = element("div", null, "frame");
     this.shadowRoot.append(style, this.root);
     this.confirmation = element("dialog");
     this.confirmation.addEventListener("cancel", () => {this.pending = null;});
@@ -192,7 +235,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   btn(label, onClick, className = "") {
     const b = element("button", label, className);
     b.type = "button";
-    b.disabled = this.busy;
+    b.disabled = false;
     b.addEventListener("click", onClick);
     return b;
   }
@@ -234,10 +277,11 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   changeIgnore(row, ignore) {
+    if (this.busy) return;
     if (ignore) this.ignored.add(row.id);
     else this.ignored.delete(row.id);
     try { if (this.ignoreKey) localStorage.setItem(this.ignoreKey, JSON.stringify([...this.ignored])); } catch {}
-    this.render();
+    this.render(true);
   }
 
   displayedStatus(row) {
@@ -245,7 +289,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   openConfirmation(row) {
-    if (this.busy || !this.loaded || row.status !== "available") return;
+    if (this.busy || !this.loaded || this.displayedStatus(row) !== "available") return;
     this.pending = row.id;
     const title = element("h2", this.t.save);
     const name = element("div", row.name, "name");
@@ -318,13 +362,29 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     }
   }
 
-  render() {
-    if (!this.root) return;
+  selectFilter(filter) {
+    this.filter = filter;
+    this.render(true);
+  }
+
+  buildLayout() {
     const t = this.t;
     const header = element("header");
     const menu = this.btn("☰", () => this.dispatchEvent(new CustomEvent("hass-toggle-menu", {bubbles:true, composed:true})));
+    menu.disabled = false;
     menu.setAttribute("aria-label", t.menu);
     header.append(menu, element("strong", "Energy Device Manager"), element("small", t.local));
+    const scroll = element("div", null, "scroll-region");
+    // Only this surface scrolls. A stable header/toolbar is never recreated
+    // during periodic data loading; defer list changes during active scrolling.
+    scroll.addEventListener("scroll", () => {
+      this.scrollingUntil = Date.now() + 300;
+      clearTimeout(this.scrollTimer);
+      this.scrollTimer = setTimeout(() => {
+        this.scrollingUntil = 0;
+        if (!this.busy) this.renderRows();
+      }, 320);
+    });
     const main = element("main");
     const intro = element("section", null, "intro");
     const introText = element("div");
@@ -332,21 +392,21 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     const actions = element("div", null, "actions");
     const link = element("a", t.energy, "control");
     link.href = "/config/energy";
-    actions.append(link, this.btn(t.refresh, () => void this.refresh(), "primary"));
+    const refresh = this.btn(t.refresh, () => void this.refresh(), "primary");
+    actions.append(link, refresh);
     intro.append(introText, actions); main.append(intro);
     const summary = element("div", null, "summary");
-    for (const [filter, title, count] of [
-      ["all", t.all, this.rows.length],
-      ["available", t.available, this.rows.filter(r => this.displayedStatus(r) === "available").length],
-      ["added", t.added, this.rows.filter(r => this.displayedStatus(r) === "added").length],
-      ["review", t.review, this.rows.filter(r => ["review","power","used"].includes(this.displayedStatus(r))).length],
-    ]) {
-      const card = this.btn(null, () => {this.filter = filter; this.render();}, "metric" + (this.filter === filter ? " active" : ""));
-      card.append(element("span", title, "l"), element("span", String(count), "n"));
+    const metrics = new Map();
+    for (const filter of ["all", "available", "added", "review"]) {
+      const card = this.btn(null, () => this.selectFilter(filter), "metric");
+      card.disabled = false;
+      const number = element("span", "0", "n");
+      card.append(element("span", t[filter], "l"), number);
       summary.append(card);
+      metrics.set(filter,{card,number});
     }
     main.append(summary);
-    const notice = element("div", this.status || t.help, "notice " + this.statusType);
+    const notice = element("div", "", "notice");
     notice.setAttribute("role","status"); notice.setAttribute("aria-live","polite"); main.append(notice);
     const surface = element("section", null, "surface");
     const toolbar = element("div", null, "toolbar");
@@ -355,58 +415,108 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     input.setAttribute("aria-label",t.search);
     const select = element("select");
     select.setAttribute("aria-label",t.choose);
-    for (const key of ["all","available","added","review","power","used","ignored"]) {
+    for (const key of ["available","all","added","review","power","companion","used","export","ignored"]) {
       const opt = element("option", t[key]); opt.value = key; select.append(opt);
     }
     select.value = this.filter;
     const list = element("div", null, "list");
-    const updateList = () => {
-      this.renderRows(list);
-    };
-    input.addEventListener("input", () => {this.query = input.value; updateList();});
-    select.addEventListener("change", () => {this.filter = select.value; this.render();});
+    input.addEventListener("input", () => {this.query = input.value; this.renderRows(true);});
+    select.addEventListener("change", () => this.selectFilter(select.value));
     toolbar.append(input,select);
     surface.append(toolbar,list);
-    main.append(surface);
-    main.append(element("footer", t.help + " " + t.ignoreHelp));
-    this.root.replaceChildren(header,main);
-    updateList();
+    main.append(surface, element("footer", t.help + " " + t.ignoreHelp));
+    scroll.append(main);
+    this.root.replaceChildren(header,scroll);
+    this.ui = {language:t,scroll,refresh,metrics,notice,input,select,list};
+    this.rowSignature = null;
   }
 
-  renderRows(list) {
+  render(force = false) {
+    if (!this.root) return;
     const t = this.t;
-    list.replaceChildren();
+    if (!this.ui || this.ui.language !== t) this.buildLayout();
+    const counts = {all:this.rows.length, available:0, added:0, review:0};
+    for (const row of this.rows) {
+      const status = this.displayedStatus(row);
+      if (status === "available" || status === "added") counts[status]++;
+      else if (status === "review" || status === "power") counts.review++;
+    }
+    for (const [status,{card,number}] of this.ui.metrics) {
+      const active = this.filter === status;
+      card.className = "metric" + (active ? " active" : "");
+      card.setAttribute("aria-pressed", String(active));
+      number.textContent = String(counts[status]);
+    }
+    this.ui.notice.textContent = this.status || t.help;
+    this.ui.notice.className = "notice " + this.statusType;
+    this.ui.refresh.disabled = this.busy;
+    this.ui.list.setAttribute("aria-busy",String(this.busy));
+    this.ui.select.value = this.filter;
+    // Keep the search element mounted (and focused) through refreshes.
+    if (!this.busy || force) this.renderRows(force);
+  }
+
+  renderRows(force = false) {
+    if (!this.ui || (!force && Date.now() < this.scrollingUntil)) return;
+    const list = this.ui.list;
+    const t = this.t;
     const rows = this.rows.filter(row => {
       const status = this.displayedStatus(row);
       const matchesFilter = this.filter === "all" ||
-        (this.filter === "review" && ["review","power","used"].includes(status)) ||
+        (this.filter === "review" && ["review","power"].includes(status)) ||
         status === this.filter;
       return matchesFilter && [row.device,row.name,row.id,row.integration].join(" ").toLowerCase().includes(this.query.toLowerCase());
     });
-    if (!rows.length) {
-      list.append(element("div", t.empty, "empty")); return;
+    const groups = groupSensors(rows);
+    // Compare only displayed data, not raw long-decimal readings. A refresh
+    // with identical visible content does not touch the DOM at all.
+    const signature = JSON.stringify([this.filter,this.loaded,groups.map(group =>
+      [group.key,group.name,group.integration,group.rows.map(row => [
+        row.id,row.name,formatReading(row.value,row.unit,this._hass?.language),
+        this.displayedStatus(row),row.reason,row.ambiguous
+      ])]
+    )]);
+    if (signature === this.rowSignature) return;
+    this.rowSignature = signature;
+    const content = [];
+    if (!groups.length) {
+      content.push(element("div", this.filter === "available" && this.loaded ? t.noOpen : t.empty, "empty"));
     }
-    for (const row of rows) {
-      const status = this.displayedStatus(row);
-      const item = element("article",null,"item");
-      const name = element("div");
-      name.append(element("div",row.name,"name"),element("div", row.id,"muted"),
-        element("div", [row.device,row.integration,row.value + " " + row.unit].filter(Boolean).join(" · "),"muted"));
-      const detail = element("div",null,"detail");
-      detail.append(element("div",t[status], "status " + status),
-        element("div", t[row.reason] || "", "muted"));
-      if (row.ambiguous) detail.append(element("div",t.multiple,"muted"));
-      const buttons = element("div",null,"row-actions");
-      if (status === "ignored") buttons.append(this.btn(t.restore,() => this.changeIgnore(row,false)));
-      else if (status !== "added" && status !== "used") {
-        if (status === "available" && this.loaded) buttons.append(this.btn(t.add,() => this.openConfirmation(row),"primary"));
-        buttons.append(this.btn(t.ignore,() => this.changeIgnore(row,true),"quiet"));
+    for (const group of groups) {
+      const card = element("article",null,"device-group");
+      const heading = element("div",null,"device-header");
+      heading.append(element("h2",group.name,"device-name"));
+      if (group.integration) heading.append(element("span",group.integration,"device-integration"));
+      card.append(heading);
+      for (const row of group.rows) {
+        const status = this.displayedStatus(row);
+        const item = element("div",null,"item");
+        const name = element("div");
+        if (row.name !== group.name) name.append(element("div",row.name,"name"));
+        name.append(element("div",formatReading(row.value,row.unit,this._hass?.language),"reading"),
+          element("div",row.id,"entity-id"));
+        const detail = element("div",null,"detail");
+        detail.append(element("div",t[status], "status " + status),
+          element("div", t[row.reason] || "", "muted"));
+        if (row.ambiguous) detail.append(element("div",t.multiple,"muted"));
+        const buttons = element("div",null,"row-actions");
+        if (status === "ignored") buttons.append(this.btn(t.restore,() => this.changeIgnore(row,false)));
+        else if (!["added","used","companion"].includes(status)) {
+          if (status === "available" && this.loaded) buttons.append(this.btn(t.add,() => this.openConfirmation(row),"primary"));
+          buttons.append(this.btn(t.ignore,() => this.changeIgnore(row,true),"quiet"));
+        }
+        item.append(name,detail,buttons); card.append(item);
       }
-      item.append(name,detail,buttons); list.append(item);
+      content.push(card);
     }
+    // A single atomic replacement, in normal layout flow; header, filters,
+    // scrollbar and dialog remain mounted.
+    const oldScroll = this.ui.scroll.scrollTop || 0;
+    list.replaceChildren(...content);
+    this.ui.scroll.scrollTop = oldScroll;
   }
 }
 
-if (!customElements.get("energy-device-manager-panel")) {
-  customElements.define("energy-device-manager-panel", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v011")) {
+  customElements.define("energy-device-manager-panel-v011", EnergyDeviceManagerPanel);
 }

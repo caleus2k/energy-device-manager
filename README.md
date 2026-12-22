@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**0.1.0-alpha · 2026-12-19 · unpublished development preview**
+**0.1.1-alpha · 2026-12-19 · unpublished development preview**
 
 A local Home Assistant custom integration for finding electricity consumption
 sensors and reviewing their inclusion in the built-in Energy dashboard.
@@ -17,7 +17,14 @@ sensors and reviewing their inclusion in the built-in Energy dashboard.
   statistic metadata before offering an energy sensor.
 - Reads the existing Energy dashboard configuration; flags exact matches,
   energy sources, and potentially overlapping sensors on already used devices.
+- Groups sensor entries by registry device ID and defaults to available
+  consumption candidates. Other statuses remain accessible via filters.
+- Screens suspected export/generation by explicit German/English name hints;
+  this conservative rule is not a definitive energy-flow classification.
 - Displays multiple counters on the same device with an explicit caution.
+- Keeps the header and search controls mounted during refresh, with a single
+  bounded scroll surface and mobile single-column sensor rows.
+- Rounds only the displayed numbers to two decimal places.
 - On deliberate confirmation, reads preferences again and appends exactly one
   statistic to the existing electricity-consumer list using the HA WebSocket API.
 - Re-reads the result and requests the native validation report.
@@ -30,7 +37,9 @@ packages beyond Home Assistant itself.
 ## Installation – alpha testing only
 
 Target: Home Assistant Core 2026.11.1. This exact version has not yet been
-tested on a running Home Assistant installation. Use a disposable test instance
+fully tested on a running Home Assistant installation. Alpha 0.1.0 setup,
+sidebar and read-only detection were confirmed in a real installation;
+Alpha 0.1.1 and actual preference writes still need a live test. Use a disposable test instance
 or take a full backup first. Do not edit the Energy settings concurrently while
 using the alpha.
 
@@ -48,6 +57,9 @@ using the alpha.
    unambiguous electricity consumption sensor, confirm it, then check the
    built-in Energy settings, including existing entries and sources.
 7. For updates, replace only the EDM integration directory and restart Core.
+   No need to remove or re-add the integration. Fully reload the client
+   (desktop: Ctrl+F5; mobile app: close and reopen). A new versioned asset
+   URL and web component name avoid the previous frontend bundle cache.
 
 If the setup fails, inspect Settings → System → Logs, report the relevant
 message, and stop. Never share access tokens, private URLs or full diagnostic
@@ -64,7 +76,8 @@ a simultaneous edit between read and write could still conflict. Do not edit
 energy settings in another tab/client at the same time. If a save is uncertain,
 check Energy settings before retrying. No automatic rollback or repeated write.
 
-The current review rules cannot infer electrical topology, consumption direction,
+The name-based export check is only an exclusion heuristic. The review rules
+cannot infer electrical topology, actual consumption direction,
 or whether separate physical devices overlap electrically. The owner must
 identify real individual consumption and avoid double counting. Multiple
 independent meters within one already used registered device are conservatively
@@ -92,10 +105,11 @@ settings if desired.
 - Optional real browser smoke test with simulated Home Assistant data:
   `python tests/browser_smoke.py` (requires separately installed Playwright
   and Chromium; set CHROMIUM_PATH when using a nondefault executable).
-- Passed: 13 Node tests covering eligibility, duplicates, partial write,
-  preservation, confirmation, failure and admin restrictions using a DOM
+- Passed: 21 Node tests covering eligibility, duplicates, partial write,
+  preservation, confirmation, failure, export screening, device grouping,
+  display formatting, stable refresh layout and admin restrictions using a DOM
   stand-in. Python compilation and JSON parsing also pass.
-- Not yet verified: real HA server integration, actual browser rendering,
+- Not yet verified in 0.1.1: live installation, preference writes, mobile rendering,
   HACS/Marketplace checks, accessibility audit, or atomic concurrent edits.
 
 Next: validate against Core 2026.11.1, add persistent background discovery

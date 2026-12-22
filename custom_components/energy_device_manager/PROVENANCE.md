@@ -1,6 +1,6 @@
 # Source provenance / Herkunftsnachweis
 
-Version 0.1.0 · recorded 2026-12-19
+Version 0.1.0 and 0.1.1 · recorded 2026-12-19
 
 This document records the actual origin of the contents in this initial
 development archive, including consulted APIs. The design was requested by
@@ -10,7 +10,7 @@ copyright ownership of AI-generated material is asserted by this record.
 
 ## Copied or adapted source code ledger
 
-**No intentionally copied or adapted third-party source code in this release.**
+**No intentionally copied or adapted third-party source code in either release.**
 No code was taken from EnergyCalc, PowerCalc, Auto Utility Meter, or any of
 the earlier comparable projects. Those projects were considered as examples
 of existing functionality, not as implementation sources.
@@ -20,6 +20,16 @@ protocol message is documented below as interface use. Common idioms may
 coincide with other code; no exhaustive similarity search was performed.
 The standard MIT license text is reproduced from the standard license
 template, not from another project's source code.
+
+## 0.1.1 revision
+
+Changes to the panel, logic, tests, manifest and documentation were written
+for this project with ChatGPT assistance in response to the maintainer's
+real-world mobile screenshot and feedback. No external code, patterns from a
+third-party implementation, or new dependencies were imported. The UI layout,
+scroll handling, grouping, exclusion heuristics, display rounding and tests
+are new project code. The underlying HA API contracts and references from
+0.1.0 are unchanged. The feedback screenshot is not distributed in this archive.
 
 ## Per-file origin (all lines unless stated otherwise)
 

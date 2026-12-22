@@ -4,7 +4,8 @@ The project maintainer decides the release milestones.
 
 ## 0.1.x – verify and stabilize
 - [x] Local installable alpha source and first tests
-- [ ] Test installation and panel on HA 2026.11.1
+- [x] User-confirmed installation, panel and read-only scan of 0.1.0
+- [ ] Verify 0.1.1 layout and actual write path on target HA
 - [ ] Compare live preferences and validation response with mock contracts
 - [ ] Verify desktop/mobile rendering and accessibility
 - [ ] Retest duplicate situations with actual Shelly and Zigbee2MQTT devices

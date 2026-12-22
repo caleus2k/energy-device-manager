@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkedPreferences, inspectSensors, prepareAddition, verifyAddition }
+import { checkedPreferences, inspectSensors, prepareAddition, verifyAddition, groupSensors, formatReading }
   from "../custom_components/energy_device_manager/static/logic.js";
 
 const energy = (name, value="3", overrides={}) => ({
@@ -96,4 +96,61 @@ test("verify successful addition while preserving existing preferences",()=>{
 });
 test("standalone sensor with no registry device can be reviewed",()=>{
   assert.equal(get(inspect(prefs,states,[],[],stats),"sensor.washer").status,"available");
+});
+
+test("German and English export/generation names are excluded from consumption",()=>{
+  const sample={
+    "sensor.terrasse_energie":energy("Süd Terrasse Energie"),
+    "sensor.terrasse_energieeinspeisung":energy("Süd Terrasse Energieeinspeisung","0"),
+    "sensor.shelly_returned_energy":energy("Returned energy","0"),
+    "sensor.pv_yield":energy("PV yield","2"),
+    "sensor.opaque":energy("Meter","3"),
+    "sensor.unknown_export":energy("Export","unavailable"),
+  };
+  const registry=Object.keys(sample).map(id=>({
+    entity_id:id,device_id:id.includes("terrasse")?"terrace":id,
+    original_name:id==="sensor.opaque"?"Energieeinspeisung":""
+  }));
+  const statistics=Object.keys(sample).map(statistic_id=>({statistic_id,has_sum:true,statistics_unit_of_measurement:"kWh"}));
+  const prefs={energy_sources:[],device_consumption:[]};
+  const rows=inspectSensors(sample,registry,[],statistics,prefs);
+  const consumption=get(rows,"sensor.terrasse_energie");
+  assert.equal(consumption.status,"available");
+  assert.equal(consumption.ambiguous,false);
+  for (const id of Object.keys(sample).filter(id=>id!==consumption.id)) {
+    assert.equal(get(rows,id).status,"export");
+    assert.throws(()=>prepareAddition(prefs,rows,id));
+  }
+});
+test("already configured export is reported as configured, never removed",()=>{
+  const sample={"sensor.export":energy("Grid export","12")};
+  const p={energy_sources:[{type:"grid",stat_energy_to:"sensor.export"}],device_consumption:[]};
+  const rows=inspectSensors(sample,[],[],[],p);
+  assert.equal(rows[0].status,"used");
+  assert.throws(()=>prepareAddition(p,rows,"sensor.export"));
+});
+test("power on a metered device is contextual rather than a new helper candidate",()=>{
+  const sample={"sensor.e":energy("Load energy"),"sensor.p":power,"sensor.other":power};
+  const registry=[{entity_id:"sensor.e",device_id:"one"},{entity_id:"sensor.p",device_id:"one"},{entity_id:"sensor.other",device_id:"two"}];
+  const stats=[{statistic_id:"sensor.e",has_sum:true,statistics_unit_of_measurement:"kWh"}];
+  const rows=inspectSensors(sample,registry,[],stats,{energy_sources:[],device_consumption:[]});
+  assert.equal(get(rows,"sensor.p").status,"companion");
+  assert.equal(get(rows,"sensor.other").status,"power");
+});
+test("grouping uses device IDs, not matching names",()=>{
+  const groups=groupSensors([
+    {id:"sensor.a",deviceId:"device1",device:"Plug"},
+    {id:"sensor.b",deviceId:"device1",device:"Plug"},
+    {id:"sensor.c",deviceId:"device2",device:"Plug"},
+    {id:"sensor.d",deviceId:null,name:"Plug"},
+    {id:"sensor.e",deviceId:null,name:"Plug"},
+  ]);
+  assert.equal(groups.length,4);
+  assert.equal(groups[0].rows.length,2);
+});
+test("format readings without mutating totals and handle unknown values",()=>{
+  assert.equal(formatReading("34.265583333333","kWh","de"),"34,27 kWh");
+  assert.equal(formatReading("0","W","de"),"0 W");
+  assert.equal(formatReading("unavailable","W","de"),"—");
+  assert.equal(formatReading("1.234","Wh","en"),"1.23 Wh");
 });
