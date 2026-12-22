@@ -54,6 +54,16 @@ that restriction using fictional fixtures. No upstream source was copied;
 the private traceback and device data are not distributed. Version 0.2.1
 still requires a successful live scan and write-path test.
 
+## Private repository import (2026-12-22)
+
+Original source snapshots were imported into a reconstructed Git history;
+see IMPORT_HISTORY.md for checksums and commit attribution. A personal
+first name in the historical changelog was generalized before import.
+The maintenance/staging documentation TESTING.md, RELEASE_CHECKLIST.md
+and IMPORT_HISTORY.md is new project prose written with ChatGPT assistance;
+no third-party implementation was added. The tested 0.2.1 executable
+files are unchanged. GitHub is not yet a public distribution channel.
+
 ## Per-file origin (all lines unless stated otherwise)
 
 | Files | Origin | API/reference IDs | SPDX |
@@ -72,7 +82,7 @@ still requires a successful live scan and write-path test.
 | package.json | New project metadata; standard Node ESM/test configuration | — | MIT |
 | LICENSE and custom_components/energy_device_manager/LICENSE | Standard MIT template, copyright notice provisional; integration copy retained for standalone installation | L1 | MIT |
 | README.md, README.de.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md, CHANGELOG.md, ROADMAP.md, .gitignore | New prose/configuration | A1–A20, L1–L4 | MIT |
-| custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration | — | MIT |
+| custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration at the original 0.2.1 snapshot; staging-level provenance has extra import documentation | — | MIT |
 | licenses/Apache-2.0.txt and custom_components/energy_device_manager/licenses/Apache-2.0.txt | Unmodified standard Apache license text for informational upstream reference, obtained from system common license files | L2, L3 | Apache-2.0 (license text) |
 
 The static files and fixtures contain no third-party graphics, fonts,

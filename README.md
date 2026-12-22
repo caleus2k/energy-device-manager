@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**0.2.1-alpha · 2026-12-19 · unpublished development preview**
+**0.2.1-alpha · 2026-12-19 · private development baseline**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
@@ -50,8 +50,11 @@ complete step-by-step test procedure.
 HA 2026.11.1 installation, mobile panel and manual Energy dashboard write
 were confirmed by the project initiator for version 0.1.1. Version 0.2.0
 loaded but its initial scan failed due to incompatible recorder filters.
-Version 0.2.1 corrects that call; a successful live scan and write are
-**not yet verified**. The private
+Version 0.2.1 corrected that call; successful live detection, native notification,
+persistent ignores, manual and individually approved automatic additions were
+confirmed on one HA 2026.11.1 installation on 2026-12-19/22. The native dashboard
+needed a client reload after automatic addition. See [TESTING.md](TESTING.md).
+The private
 energy manager API may change; its exact target source revision could not be
 retrieved. The integration uses shape and signature guards, rechecks
 preferences, updates only the consumer list, and verifies the result.
@@ -79,11 +82,13 @@ separate settings store remains available for a future reinstall.
 - Optional browser smoke test with simulated HA data:
   `python tests/browser_smoke.py` (separately installed Playwright and
   Chromium required). Actual Chromium executable was unavailable; not run.
-- Successful 0.2.1 HA scan, write, mobile browser and concurrency testing remain
-  pending. The manifest's temporary documentation URL points to the official
+- Independent installations, a complete compatibility matrix, and concurrency
+  testing remain pending. The manifest's temporary documentation URL points to the official
   Energy documentation. Replace with EDM project docs and confirm maintainer
   identity and licensing before publication.
 
 Independent project; not an official Home Assistant product. No intentionally
 copied upstream source. See PROVENANCE.md for references and future source
 attribution rules.
+
+Private staging: see [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) and [IMPORT_HISTORY.md](IMPORT_HISTORY.md).

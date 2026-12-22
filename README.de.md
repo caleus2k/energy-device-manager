@@ -88,8 +88,10 @@ die Summenstatistik. Es ist keine Neueinrichtung der Integration notwendig.
 
 Die Version 0.1.1 (Layout, Aufnehmen eines Verbrauchers und Prüfung im
 nativen Dashboard) wurde auf der Zielinstanz erfolgreich getestet. In 0.2.0
-wurde der Recorder-Fehler im Live-Test gefunden. Ein erfolgreicher Live-Scan
-und die neue serverseitige Schreiblogik von 0.2.1 sind **noch nicht bestätigt**.
+wurde der Recorder-Fehler im Live-Test gefunden. Die Live-Tests von 0.2.1 haben Erkennung, Benachrichtigung, Ignorierliste
+sowie manuelles und einzeln freigegebenes automatisches Hinzufügen auf einer
+HA-Instanz bestätigt. Beim automatischen Hinzufügen war eine App-Neuladung
+nötig, um den Eintrag im Dashboard zu sehen. Details: [TESTING.md](TESTING.md).
 22 JavaScript- und 16 Python-Tests mit simulierten
 Daten sind erfolgreich; Python-Syntaxprüfung ebenfalls. Kein echter
 Chromium-/Mobile-Rendering-Test dieser Version.

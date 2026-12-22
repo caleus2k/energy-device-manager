@@ -20,13 +20,18 @@ The project maintainer decides the release milestones.
 - [ ] Distinguish genuine loads from generation and overlapping submetering
 - [x] Optional carefully guarded auto-add mode with one-time explicit approvals
 - [x] Observe real HA 0.2.0 recorder filter failure; fix in 0.2.1
-- [ ] Validate successful 0.2.1 scan, write and modes in actual HA
+- [x] Validate 0.2.1 scan, notification, manual/approved-auto write and ignore persistence on one actual HA installation
+- [ ] Independent installer and background-with-panel-closed confirmation
 
-## 0.3 – power-to-energy helper support
+## Future – power-to-energy helper support (after initial beta)
 - [ ] Reuse existing native integration helper before creating another
 - [ ] Choose calculation method based on measurement pattern
 - [ ] Verify compatible units, history and restart behavior
 - [ ] Provide power pairing only when matching is unambiguous
+
+## 0.3.0-beta – release preparation
+- [x] Private repository created by the maintainer; local Git history prepared
+- [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) and retest the release candidate
 
 ## Public release
 - [ ] Confirm project name, rights holder, maintainer GitHub handle and MIT licensing
