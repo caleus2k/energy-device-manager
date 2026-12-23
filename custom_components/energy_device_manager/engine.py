@@ -7,8 +7,11 @@ import asyncio
 from copy import deepcopy
 from datetime import datetime, timezone
 import math
+import logging
 import re
 import unicodedata
+
+_LOGGER = logging.getLogger(__name__)
 
 ENERGY = {"Wh", "kWh", "MWh"}
 POWER = {"W", "kW", "MW"}
@@ -140,7 +143,7 @@ def verify_addition(before, after, entity_id):
 
 def initial_settings(data):
     if data is None:
-        return {"mode": "notify", "ignored": [], "notified": [], "approved": {}}
+        return {"mode": "notify", "ignored": [], "notified": [], "approved": {}, "write_guard": None}
     if (not isinstance(data, dict) or data.get("mode") not in MODES
             or any(not isinstance(data.get(key), list) or not all(isinstance(v, str) for v in data[key])
                    for key in ("ignored", "notified"))
@@ -150,6 +153,11 @@ def initial_settings(data):
                    for key, value in data["approved"].items())):
         raise SafetyError("Invalid EDM storage; automation not started.")
     result = deepcopy(data)
+    result.setdefault("write_guard", None)
+    if result["write_guard"] is not None and (
+            not isinstance(result["write_guard"], str)
+            or not result["write_guard"].startswith("sensor.")):
+        raise SafetyError("Invalid EDM write guard; automation not started.")
     if result["mode"] != "auto":
         result["approved"] = {}
     return result
@@ -171,7 +179,7 @@ class Controller:
         return {"rows": [{k: v for k, v in row.items() if k != "fingerprint"} for row in self.rows],
                 "mode": self.settings["mode"], "ignored": list(self.settings["ignored"]),
                 "approved": list(self.settings["approved"]), "last_scan": self.last_scan,
-                "last_error": self.last_error}
+                "last_error": self.last_error, "write_guard": self.settings["write_guard"]}
 
     async def persist(self, new):
         await self.bridge.save(new)
@@ -193,37 +201,53 @@ class Controller:
             raise SafetyError("Sensor is not eligible for automatic addition.")
         return row
 
+    def require_write_unlocked(self):
+        if self.settings["write_guard"] is not None:
+            raise SafetyError("EDM writes paused; check Energy settings and acknowledge the review.")
+
     async def add(self, entity_id, auto=False):
+        self.require_write_unlocked()
         before, rows = await self.read()
         row = self.eligible(rows, entity_id, auto)
         if auto and (self.settings["mode"] != "auto"
                      or self.settings["approved"].get(entity_id) != row.get("fingerprint")):
             raise SafetyError("Automatic approval no longer matches.")
-        # Consume any approval before a write, including a failed transport.
+        # Journal intent before calling the native writer. A failed or interrupted
+        # operation leaves the guard in place, including across normal restarts.
         new = deepcopy(self.settings)
-        if entity_id in new["approved"]:
-            del new["approved"][entity_id]
+        new["approved"].pop(entity_id, None)
+        new["write_guard"] = entity_id
+        await self.persist(new)
+        try:
+            refreshed, fresh_rows = await self.read()
+            fresh = self.eligible(fresh_rows, entity_id, auto)
+            if refreshed != before or fresh.get("fingerprint") != row.get("fingerprint"):
+                raise SafetyError("Sensor or preferences changed; no write sent.")
+            if self.stopped:
+                raise SafetyError("Integration unloaded; no write sent.")
+            await self.bridge.write(before, entity_id)
+            after, rows = await self.read()
+            if not verify_addition(before, after, entity_id):
+                raise SafetyError("Write outcome could not be fully verified; check Energy settings.")
+            position = next(i for i, item in enumerate(after["device_consumption"])
+                            if item.get("stat_consumption") == entity_id)
+            new = deepcopy(self.settings)
+            new["write_guard"] = None
             await self.persist(new)
-            if auto:
-                refreshed, fresh_rows = await self.read()
-                fresh = self.eligible(fresh_rows, entity_id, auto=True)
-                if refreshed != before or fresh.get("fingerprint") != row.get("fingerprint"):
-                    raise SafetyError("Sensor or preferences changed after approval; no write made.")
-        if self.stopped:
-            raise SafetyError("Integration unloaded; no write sent.")
-        await self.bridge.write(before, entity_id)
-        after, rows = await self.read()
-        if not verify_addition(before, after, entity_id):
-            raise SafetyError("Write outcome could not be fully verified; check Energy settings.")
-        return next(i for i, item in enumerate(after["device_consumption"])
-                    if item.get("stat_consumption") == entity_id)
+        except Exception:
+            try:
+                await self.bridge.notify("blocked", [row["name"]])
+            except Exception:
+                _LOGGER.exception("EDM could not send write-guard notification")
+            raise
+        return position
 
     async def scan(self):
         if self.stopped:
             raise SafetyError("Integration unloaded.")
         try:
             _, rows = await self.read()
-            if self.settings["mode"] == "auto":
+            if self.settings["mode"] == "auto" and self.settings["write_guard"] is None:
                 for entity_id in list(self.settings["approved"]):
                     try:
                         row = self.eligible(rows, entity_id, True)
@@ -261,9 +285,20 @@ class Controller:
                 return self.snapshot()
             if action == "scan":
                 await self.scan()
+            elif action == "acknowledge_write":
+                if self.settings["write_guard"] is None:
+                    raise SafetyError("No write review pending.")
+                # Acknowledgement cannot write native energy preferences.
+                # Require a fresh readable configuration and discard all approvals.
+                await self.read()
+                new = deepcopy(self.settings)
+                new.update(mode="notify", approved={}, write_guard=None)
+                await self.persist(new)
             elif action == "configure":
                 if mode not in MODES:
                     raise SafetyError("Unknown operating mode.")
+                if mode == "auto":
+                    self.require_write_unlocked()
                 new = deepcopy(self.settings)
                 new["mode"] = mode
                 if mode != "auto":
@@ -291,6 +326,7 @@ class Controller:
                     elif action == "revoke":
                         new["approved"].pop(entity_id, None)
                     else:
+                        self.require_write_unlocked()
                         if new["mode"] != "auto":
                             raise SafetyError("Automatic mode is not active.")
                         _, rows = await self.read()

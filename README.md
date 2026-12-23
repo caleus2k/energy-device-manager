@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**0.2.1-alpha · 2026-12-19 · private development baseline**
+**0.3.0-beta.1 · 2026-12-23 · private test candidate**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
@@ -23,6 +23,9 @@ reviewing their inclusion in the built-in Energy dashboard.
 - Auto approval requires a stable registered device/entity identity and
   unambiguous detection; expires on a changed identity or eligibility, ignore,
   leaving automatic mode, or a write attempt. Maximum one write per scan.
+- On an uncertain write, a persistent EDM write guard blocks further entries.
+  After checking native Energy settings, acknowledge the review in EDM; it
+  switches to Notify mode and discards pending approvals.
 - Preserves existing preferences; uses HA's internal energy manager for a
   partial update and verifies the result. Manual additions request additional
   native frontend validation.
@@ -53,14 +56,24 @@ loaded but its initial scan failed due to incompatible recorder filters.
 Version 0.2.1 corrected that call; successful live detection, native notification,
 persistent ignores, manual and individually approved automatic additions were
 confirmed on one HA 2026.11.1 installation on 2026-12-19/22. The native dashboard
-needed a client reload after automatic addition. See [TESTING.md](TESTING.md).
+needed a client reload after automatic addition. The 0.3.0-beta.1 candidate
+adds a reload hint and write guard. The maintainer confirmed successful
+update, scan, explicit automatic approval and addition with an inactive
+EDM tab, visible native dashboard entry and revised notification on
+2026-12-23. The write guard itself has only been tested with simulated failures;
+fully closed-tab and independent installation tests remain pending.
+See [TESTING.md](TESTING.md).
 The private
 energy manager API may change; its exact target source revision could not be
 retrieved. The integration uses shape and signature guards, rechecks
 preferences, updates only the consumer list, and verifies the result.
 There is no verified atomic compare-and-swap against competing native
 settings edits. Avoid concurrent changes. On any uncertain write, check the
-native Energy settings before attempting another write. No automatic rollback.
+native Energy settings and acknowledge the review in EDM. No automatic rollback.
+The guard depends on successful persistence and read-back of EDM's Store and
+verification of the native in-memory preferences; this is not a guarantee of
+filesystem durability or atomic cross-integration writes. Do not downgrade
+while locked: older code does not enforce the new guard.
 
 Names are exclusion hints, not reliable electrical-flow metadata; EDM
 cannot infer topology, submeter overlap, grid import vs actual device use, or
@@ -76,12 +89,13 @@ separate settings store remains available for a future reinstall.
 
 ## Tests
 
-- `npm test`: 22 Node logic and simulated DOM tests; no npm install.
-- `python -m unittest discover -s tests -p 'test_*.py'`: 16 Python tests (14 engine tests and 2 adapter regression tests with simulated HA APIs).
+- `npm test`: 23 Node logic and simulated DOM tests; no npm install.
+- `python -m unittest discover -s tests -p 'test_*.py'`: 23 Python tests (19 engine and 4 adapter tests with simulated HA APIs).
 - `python -m compileall -q custom_components`: syntax check.
 - Optional browser smoke test with simulated HA data:
   `python tests/browser_smoke.py` (separately installed Playwright and
-  Chromium required). Actual Chromium executable was unavailable; not run.
+  Chromium required). The candidate smoke test was attempted, but Chromium
+  could not launch because its binary was unavailable; no browser test passed.
 - Independent installations, a complete compatibility matrix, and concurrency
   testing remain pending. The manifest's temporary documentation URL points to the official
   Energy documentation. Replace with EDM project docs and confirm maintainer

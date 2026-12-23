@@ -33,7 +33,10 @@ const messages = {
     failed: "Daten konnten nicht geladen werden. Keine automatische Änderung.",
     writeFailed: "Speichern oder Überprüfen fehlgeschlagen. Prüfe zuerst die Energie-Einstellungen, bevor du es erneut versuchst.",
     noPermission: "Diese Oberfläche ist nur für Administratoren verfügbar.",
-    mode: "Betriebsmodus", local: "Alpha 0.2.1",
+    writeBlocked: "Schreibschutz aktiv. Ein Vorgang konnte nicht vollständig bestätigt werden. Prüfe zuerst die Energie-Einstellungen. Betroffener Sensor:",
+    writeReview: "Prüfung bestätigen", writeReviewTitle: "Energie-Einstellungen geprüft?",
+    writeReviewCaution: "Bestätige erst nach der Kontrolle des Energie-Dashboards. Die Automatik wird deaktiviert, alle ausstehenden Freigaben werden verworfen. Es wird kein Verbraucher hinzugefügt.",
+    mode: "Betriebsmodus", local: "Beta 0.3.0-beta.1",
     manual: "Manuell", notify: "Benachrichtigen", auto: "Automatisch (mit Freigabe)",
     modeHelp: "Manuell: selbst hinzufügen. Benachrichtigen: neue passende Sensoren melden. Automatisch: nur einzeln freigegebene Sensoren hinzufügen.",
     changeMode: "Modus speichern", confirmAuto: "Automatik aktivieren?",
@@ -74,7 +77,10 @@ const messages = {
     failed: "Unable to load data. No automatic changes.",
     writeFailed: "Saving or verification failed. Check Energy settings before attempting another write.",
     noPermission: "This panel is only available to administrators.",
-    mode: "Operating mode", local: "Alpha 0.2.1",
+    writeBlocked: "Writes paused. An operation was not fully verified. Check Energy settings first. Affected sensor:",
+    writeReview: "Acknowledge review", writeReviewTitle: "Energy settings reviewed?",
+    writeReviewCaution: "Confirm only after checking the Energy dashboard. Automatic mode will be disabled and all pending approvals discarded. No consumer will be added.",
+    mode: "Operating mode", local: "Beta 0.3.0-beta.1",
     manual: "Manual", notify: "Notify", auto: "Automatic (approval required)",
     modeHelp: "Manual: add yourself. Notify: report new suitable sensors. Automatic: add only individually approved sensors.",
     changeMode: "Save mode", confirmAuto: "Enable automatic mode?",
@@ -123,6 +129,7 @@ button.quiet {border:none; background:none; color:var(--secondary-text-color,#52
 .metric.active {border-color:var(--primary-color,#1680bc); box-shadow:inset 0 0 0 1px var(--primary-color,#1680bc);}
 .metric .l {font-size:12px; color:var(--secondary-text-color,#52616a); overflow-wrap:anywhere;}
 .notice {padding:9px 12px; border-radius:9px; margin-bottom:12px; border:1px solid var(--divider-color,#dbe4e7); background:var(--card-background-color,#fff); font-size:13px; overflow-wrap:anywhere;}
+.notice[hidden] {display:none;}
 .notice.error {border-left:4px solid var(--error-color,#b63d36);}
 .notice.success {border-left:4px solid var(--success-color,#219653);}
 .toolbar {padding:12px; border-bottom:1px solid var(--divider-color,#e4eaed);}
@@ -191,6 +198,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.mode = "notify";
     this.settingsLoaded = false;
     this.approved = new Set();
+    this.writeGuard = null;
     this.loaded = false;
     this.requested = false;
   }
@@ -259,7 +267,9 @@ class EnergyDeviceManagerPanel extends HTMLElement {
 
   applySnapshot(snapshot) {
     if (!snapshot || !Array.isArray(snapshot.rows) || !Array.isArray(snapshot.ignored) ||
-        !Array.isArray(snapshot.approved) || !["manual","notify","auto"].includes(snapshot.mode)) {
+        !Array.isArray(snapshot.approved) || !["manual","notify","auto"].includes(snapshot.mode) ||
+        (snapshot.write_guard !== null && (typeof snapshot.write_guard !== "string" ||
+          !snapshot.write_guard.startsWith("sensor.")))) {
       throw new Error("Unsupported server response");
     }
     this.settingsLoaded = true;
@@ -267,6 +277,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     this.mode = snapshot.mode;
     this.ignored = new Set(snapshot.ignored);
     this.approved = new Set(snapshot.approved);
+    this.writeGuard = snapshot.write_guard;
     this.loaded = !!snapshot.last_scan && !snapshot.last_error;
     this.status = snapshot.last_error || (snapshot.last_scan
       ? this.t.refreshOk + " · " + new Date(snapshot.last_scan).toLocaleTimeString(this._hass.language)
@@ -283,6 +294,8 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     try {
       this.applySnapshot(await this.call(scan ? "scan" : "status"));
     } catch (error) {
+      // A scan can include a server-side write. Obtain its guard without retrying.
+      try { this.applySnapshot(await this.call("status")); } catch {}
       this.loaded = false;
       this.rows = [];
       this.status = this.t.failed + " " + (error?.message || "");
@@ -329,14 +342,14 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   changeMode(mode) {
-    if (mode === this.mode) return;
+    if (this.writeGuard || mode === this.mode) return;
     const action = () => void this.update("configure", {mode});
     if (mode === "auto") this.ask(this.t.confirmAuto, this.t.autoCaution, action, this.t.changeMode);
     else action();
   }
 
   approve(row) {
-    if (!this.loaded || this.mode !== "auto" || !row.stable || row.ambiguous ||
+    if (this.writeGuard || !this.loaded || this.mode !== "auto" || !row.stable || row.ambiguous ||
         this.displayedStatus(row) !== "available") return;
     this.ask(this.t.approve, this.t.approveCaution,
       () => void this.update("approve", {entity_id:row.id}), this.t.approve, row);
@@ -347,7 +360,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   openConfirmation(row) {
-    if (this.busy || !this.loaded || this.displayedStatus(row) !== "available") return;
+    if (this.writeGuard || this.busy || !this.loaded || this.displayedStatus(row) !== "available") return;
     this.pending = row.id;
     const title = element("h2", this.t.save);
     const name = element("div", row.name, "name");
@@ -373,7 +386,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   async add(id) {
-    if (this.busy || !this.loaded || !this._hass?.user?.is_admin) return;
+    if (this.writeGuard || this.busy || !this.loaded || !this._hass?.user?.is_admin) return;
     this.busy = true;
     this.status = this.t.loading;
     this.statusType = "";
@@ -395,7 +408,8 @@ class EnergyDeviceManagerPanel extends HTMLElement {
         } catch { this.status = this.t.validationUnavailable; }
       }
     } catch (error) {
-      // A transport failure can mean a write reached the server. Do not retry.
+      // Read guard status, but never retry the write after a transport failure.
+      try { this.applySnapshot(await this.call("status")); } catch {}
       this.status = this.t.writeFailed + " " + (error?.message || "");
       this.statusType = "error";
       this.loaded = false;
@@ -467,6 +481,17 @@ class EnergyDeviceManagerPanel extends HTMLElement {
 
     const notice = element("div", "", "notice");
     notice.setAttribute("role","status"); notice.setAttribute("aria-live","polite"); main.append(notice);
+    const guardNotice = element("div", null, "notice error");
+    guardNotice.setAttribute("role","alert");
+    const guardText = element("p");
+    const reviewButton = this.btn(t.writeReview, () => {
+      if (!this.writeGuard) return;
+      this.ask(this.t.writeReviewTitle, this.t.writeReviewCaution,
+        () => void this.update("acknowledge_write", {}), this.t.writeReview);
+    });
+    guardNotice.append(guardText,reviewButton);
+    guardNotice.hidden = true;
+    main.append(guardNotice);
     const surface = element("section", null, "surface");
     const toolbar = element("div", null, "toolbar");
     const input = element("input");
@@ -486,7 +511,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     main.append(surface, element("footer", t.help + " " + t.ignoreHelp));
     scroll.append(main);
     this.root.replaceChildren(header,scroll);
-    this.ui = {language:t,scroll,refresh,metrics,notice,input,select,list,modeSelect,modeButton};
+    this.ui = {language:t,scroll,refresh,metrics,notice,input,select,list,modeSelect,modeButton,guardNotice,guardText,reviewButton};
     this.rowSignature = null;
   }
 
@@ -508,17 +533,20 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     }
     this.ui.notice.textContent = this.status || t.help;
     this.ui.notice.className = "notice " + this.statusType;
+    this.ui.guardNotice.hidden = !this.writeGuard;
+    this.ui.guardText.textContent = this.writeGuard ? t.writeBlocked + " " + this.writeGuard : "";
+    this.ui.reviewButton.disabled = this.busy || !this.settingsLoaded;
     this.ui.refresh.disabled = this.busy;
     if (this.ui.modeSelect.currentMode !== this.mode) {
       this.ui.modeSelect.value = this.mode;
       this.ui.modeSelect.currentMode = this.mode;
     }
-    this.ui.modeSelect.disabled = this.busy || !this.settingsLoaded;
-    this.ui.modeButton.disabled = this.busy || !this.settingsLoaded;
+    this.ui.modeSelect.disabled = this.busy || !this.settingsLoaded || !!this.writeGuard;
+    this.ui.modeButton.disabled = this.busy || !this.settingsLoaded || !!this.writeGuard;
     this.ui.list.setAttribute("aria-busy",String(this.busy));
     this.ui.select.value = this.filter;
     // Keep the search element mounted (and focused) through refreshes.
-    if (!this.busy || force) this.renderRows(force);
+    if (!this.busy || force) this.renderRows(force || !!this.writeGuard);
   }
 
   renderRows(force = false) {
@@ -535,7 +563,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
     const groups = groupSensors(rows);
     // Compare only displayed data, not raw long-decimal readings. A refresh
     // with identical visible content does not touch the DOM at all.
-    const signature = JSON.stringify([this.filter,this.loaded,this.mode,groups.map(group =>
+    const signature = JSON.stringify([this.filter,this.loaded,this.mode,this.writeGuard,groups.map(group =>
       [group.key,group.name,group.integration,group.rows.map(row => [
         row.id,row.name,formatReading(row.value,row.unit,this._hass?.language),
         this.displayedStatus(row),row.reason,row.ambiguous,row.stable,this.approved.has(row.id)
@@ -567,11 +595,11 @@ class EnergyDeviceManagerPanel extends HTMLElement {
         const buttons = element("div",null,"row-actions");
         if (status === "ignored") buttons.append(this.btn(t.restore,() => this.changeIgnore(row,false)));
         else if (!["added","used","companion"].includes(status)) {
-          if (status === "available" && this.loaded) buttons.append(this.btn(t.add,() => this.openConfirmation(row),"primary"));
+          if (status === "available" && this.loaded && !this.writeGuard) buttons.append(this.btn(t.add,() => this.openConfirmation(row),"primary"));
           if (this.approved.has(row.id)) {
             detail.append(element("div",t.approved,"muted"));
             buttons.append(this.btn(t.revoke,() => void this.update("revoke",{entity_id:row.id})));
-          } else if (status === "available" && this.loaded && this.mode === "auto" && row.stable && !row.ambiguous) {
+          } else if (status === "available" && this.loaded && !this.writeGuard && this.mode === "auto" && row.stable && !row.ambiguous) {
             buttons.append(this.btn(t.approve,() => this.approve(row)));
           }
           buttons.append(this.btn(t.ignore,() => this.changeIgnore(row,true),"quiet"));
@@ -588,6 +616,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("energy-device-manager-panel-v021")) {
-  customElements.define("energy-device-manager-panel-v021", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v030b1")) {
+  customElements.define("energy-device-manager-panel-v030b1", EnergyDeviceManagerPanel);
 }

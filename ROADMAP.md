@@ -31,7 +31,9 @@ The project maintainer decides the release milestones.
 
 ## 0.3.0-beta – release preparation
 - [x] Private repository created by the maintainer; local Git history prepared
-- [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) and retest the release candidate
+- [x] Private beta.1 candidate: persistent write guard, reload hint, regression tests
+- [x] Maintainer's live beta.1 update and approved automatic addition with inactive EDM tab; revised notice and native dashboard entry verified
+- [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), fully closed-tab and independent tester checks
 
 ## Public release
 - [ ] Confirm project name, rights holder, maintainer GitHub handle and MIT licensing

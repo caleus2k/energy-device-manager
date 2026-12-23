@@ -110,3 +110,28 @@ class TestRecorderAdapter(unittest.IsolatedAsyncioTestCase):
         _, rows = await self.runtime.Bridge(self.hass).read()
         self.assertEqual(self.hass.recorder_calls, [])
         self.assertEqual(rows[0]["status"], "power")
+
+    async def test_notifications_include_reload_hint_and_write_guard(self):
+        calls = []
+        async def service_call(domain, service, data, blocking):
+            calls.append((domain, service, data, blocking))
+        self.hass.services = SimpleNamespace(async_call=service_call)
+        for lang, reload_hint, guard_hint in (
+                ("de", "App neu", "Schreibschutz"),
+                ("en", "restart the app", "writes paused")):
+            self.hass.config = SimpleNamespace(language=lang)
+            bridge = self.runtime.Bridge(self.hass)
+            await bridge.notify("added", ["washer"])
+            self.assertIn(reload_hint, calls[-1][2]["message"])
+            self.assertTrue(calls[-1][2]["notification_id"].endswith("_added"))
+            await bridge.notify("blocked", ["washer"])
+            self.assertIn(guard_hint, calls[-1][2]["title"])
+            self.assertTrue(calls[-1][2]["notification_id"].endswith("_blocked"))
+
+    async def test_nonadmin_cannot_acknowledge_guard(self):
+        errors = []
+        self.hass.data = {self.runtime.DOMAIN: {"controller": object()}}
+        connection = SimpleNamespace(user=SimpleNamespace(is_admin=False),
+                                     send_error=lambda *args: errors.append(args))
+        await self.runtime.manage(self.hass, connection, {"id": 1, "action": "acknowledge_write"})
+        self.assertEqual(errors[0][1], "not_allowed")

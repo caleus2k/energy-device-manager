@@ -26,7 +26,7 @@ const storage = new Map();
 Object.defineProperty(globalThis,"localStorage",{value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},configurable:true});
 await import("../custom_components/energy_device_manager/static/panel.js");
 
-const Panel = customElements.get("energy-device-manager-panel-v021");
+const Panel = customElements.get("energy-device-manager-panel-v030b1");
 const find = (node, fn) => fn(node)?node:node.children.map(child=>find(child,fn)).find(Boolean);
 const button = (node, label) => find(node, n=>n.tag==="button"&&n.textContent===label);
 const settle = () => new Promise(resolve=>setImmediate(resolve));
@@ -36,7 +36,7 @@ function fixture(admin=true, fail=false) {
   const panel=new Panel();
   const data={
     prefs:{energy_sources:[],device_consumption:[],fixed_costs:[{number_amount:12.10}]},
-    writes:[], mode:"notify", ignored:[], approved:[]
+    writes:[], mode:"notify", ignored:[], approved:[], write_guard:null
   };
   panel.isConnected=true;
   panel.hass = {
@@ -53,12 +53,13 @@ function fixture(admin=true, fail=false) {
           if(message.action==="configure") {data.mode=message.mode; if(data.mode!=="auto") data.approved=[];}
           if(message.action==="approve") data.approved.push(id);
           if(message.action==="revoke") data.approved=data.approved.filter(v=>v!==id);
+          if(message.action==="acknowledge_write") {data.write_guard=null; data.approved=[]; data.mode="notify";}
           if(message.action==="add") {
             data.writes.push(message);
-            if(fail) throw Error("simulated failure");
+            if(fail) {data.write_guard=id; throw Error("simulated failure");}
             data.prefs.device_consumption.push({stat_consumption:id});
           }
-          return {mode:data.mode,ignored:[...data.ignored],approved:[...data.approved],
+          return {mode:data.mode,ignored:[...data.ignored],approved:[...data.approved],write_guard:data.write_guard,
             last_scan:"2026-12-19T19:00:00Z",last_error:null,position:0,
             rows:inspectSensors(this.states,[{entity_id:"sensor.washer",device_id:"w",platform:"demo"}],
               [{id:"w",name:"Washer"}],[{statistic_id:"sensor.washer",has_sum:true,unit_class:"energy",statistics_unit_of_measurement:"kWh"}],data.prefs)
@@ -191,5 +192,31 @@ test("automatic mode and sensor approval both require explicit confirmation",asy
     button(panel.root,"Freigabe zurückziehen").click();
     await settle();
     assert.deepEqual(data.approved,[]);
+  } finally {panel.disconnectedCallback();}
+});
+
+test("write guard survives refresh and acknowledgement requires explicit confirmation",async()=>{
+  const {panel,data}=fixture();
+  try {
+    await settle();
+    data.mode="auto";
+    data.write_guard="sensor.washer";
+    await panel.refresh();
+    assert.equal(panel.ui.guardNotice.hidden,false);
+    assert.equal(panel.ui.modeButton.disabled,true);
+    assert.equal(button(panel.root,"Hinzufügen"),undefined);
+    assert.equal(button(panel.root,"Automatik freigeben"),undefined);
+    await panel.refresh();
+    assert.equal(panel.ui.guardNotice.hidden,false);
+    panel.ui.reviewButton.click();
+    button(panel.confirmation,"Abbrechen").click();
+    assert.equal(data.write_guard,"sensor.washer");
+    panel.ui.reviewButton.click();
+    button(panel.confirmation,"Prüfung bestätigen").click();
+    await settle();
+    assert.equal(panel.ui.guardNotice.hidden,true);
+    assert.equal(data.mode,"notify");
+    assert.equal(data.writes.length,0);
+    assert.ok(button(panel.root,"Hinzufügen"));
   } finally {panel.disconnectedCallback();}
 });

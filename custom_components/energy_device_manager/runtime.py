@@ -94,10 +94,19 @@ class Bridge:
             title = "Energy Device Manager: new consumers" if english else "Energy Device Manager: neue Verbraucher"
             message = ("Suitable sensors found. Review before adding." if english else "Passende Sensoren gefunden. Bitte vor dem Hinzufügen prüfen.")
             notification_id = DOMAIN + "_new"
-        else:
+        elif kind == "added":
             title = "Energy Device Manager: consumer added" if english else "Energy Device Manager: Verbraucher hinzugefügt"
             message = ("An explicitly approved consumer was added." if english else "Ein ausdrücklich freigegebener Verbraucher wurde hinzugefügt.")
+            message += (" Reload the Energy dashboard or restart the app if the entry is not visible." if english
+                        else " Falls der Eintrag nicht angezeigt wird, lade das Energie-Dashboard neu oder starte die App neu.")
             notification_id = DOMAIN + "_added"
+        elif kind == "blocked":
+            title = "Energy Device Manager: writes paused" if english else "Energy Device Manager: Schreibschutz aktiv"
+            message = ("A write was not fully verified. Check Energy settings, then acknowledge the review in EDM. No further EDM energy writes are allowed until acknowledgement." if english
+                       else "Ein Schreibvorgang wurde nicht vollständig bestätigt. Prüfe die Energie-Einstellungen und bestätige anschließend die Prüfung in EDM. Bis dahin schreibt EDM keine weiteren Energie-Einträge.")
+            notification_id = DOMAIN + "_blocked"
+        else:
+            raise ValueError("Unknown notification type.")
         await self.hass.services.async_call("persistent_notification", "create", {
             "title": title, "message": message + "\n\n" + "\n".join(safe),
             "notification_id": notification_id,

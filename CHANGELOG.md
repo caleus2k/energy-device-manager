@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0-beta.1 – 2026-12-23 (private test candidate)
+
+- Added a persistent write guard before manual or approved automatic native
+  writes. On interruption or failed verification, future EDM energy writes
+  remain blocked; read-only discovery continues. No blind retry or rollback.
+- Acknowledgement requires administrative review, a fresh configuration read,
+  returns to notification mode and discards all outstanding approvals.
+- Added German/English write-guard notice and confirmation dialog; automatic
+  success notifications now recommend reloading the dashboard/restarting the app.
+- Old central settings remain compatible; identical Store schema version with
+  an optional write-guard field. Do not downgrade while a write guard is active.
+- New regression tests for failure, restart, other approvals, storage failures,
+  verification failure, acknowledgement, migration, notification and permissions.
+  23 Node and 23 Python tests passed with simulated APIs.
+- New original code and documentation; consulted API contracts documented in
+  PROVENANCE.md. No intentional third-party source import.
+- Follow-up live test (2026-12-23): confirmed successful update, scan, explicitly approved automatic addition with inactive EDM tab, native dashboard entry and the revised success notice. Fully closed-tab test and independent installation remain pending; see TESTING.md.
+
 ## 0.2.1-alpha – 2026-12-19
 
 - Fixed incompatible recorder filter combination reported on HA Core 2026.11.1: request explicit IDs, then apply our existing sum-statistic metadata check.

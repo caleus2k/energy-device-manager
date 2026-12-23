@@ -1,6 +1,6 @@
 # Energy Device Manager – Live-Testprotokoll
 
-Stand: 22.12.2026
+Stand: 23.12.2026
 Testumgebung: Home Assistant Core 2026.11.1, mobile Home-Assistant-Oberfläche und Browser am Desktop.
 Die Ergebnisse beruhen auf Rückmeldungen und Screenshots des Projektinitiators;
 es gab keinen direkten Zugriff der Entwicklungsumgebung auf die HA-Instanz.
@@ -70,3 +70,58 @@ Lizenzprüfung vor einer öffentlichen Beta.
 
 Dieses Protokoll dokumentiert Tests nach der Veröffentlichung des 0.2.1-
 Testarchivs. Der bereits ausgelieferte ZIP-Stand wurde nicht nachträglich verändert.
+
+
+## 0.3.0-beta.1 – interner Testkandidat, 23.12.2026
+
+### Automatisierte Tests
+- [x] 23 JavaScript-Tests (Logik, simuliertes DOM).
+- [x] 23 Python-Tests (19 Engine, 4 Adapter mit simuliertem HA).
+- [x] Fall mit zwei Freigaben: unklarer erster Schreibvorgang, danach
+  keine weiteren automatischen oder manuellen Schreibvorgänge, auch nach
+  simuliertem Neustart; Prüfung muss bestätigt werden.
+- [x] Speicherfehler vor Schreibbeginn verhindert nativen Schreibaufruf;
+  fehlgeschlagene Verifikation und fehlgeschlagene Freigabe der Sperre
+  belassen die Schutzmarkierung.
+- [x] Zentrale Einstellungen ohne bisheriges Sperrfeld bleiben kompatibel.
+- [x] UI-Sperre über Aktualisierungen hinweg, Bestätigungsdialog,
+  Admin-Prüfung für Freigabe und zweisprachiger Neuladehinweis.
+- [x] Python-Syntaxprüfung, JSON-Prüfung.
+- [ ] Browser-Smoke-Test versucht; Chromium konnte wegen fehlender ausführbarer
+  Browserdatei nicht gestartet werden. Kein Browser-Test bestanden.
+- [ ] Echter HA-Store und native Energie-API nicht Bestandteil der automatisierten Tests; siehe gesonderter Live-Test.
+
+### Live-Test am 23.12.2026
+Umgebung: dieselbe Home-Assistant-Installation wie bei 0.2.1, Desktop-Browser
+(Firefox). Grundlage sind die Rückmeldungen und Screenshots des Maintainers,
+kein direkter Zugriff auf die Installation. Die genaue Core-Version wurde
+für diesen Wiederholungstest nicht erneut angegeben.
+
+| Prüfung | Ergebnis | Beobachtung |
+| --- | --- | --- |
+| Update und Neustart von HA | Bestanden laut Rückmeldung | HA und EDM starten normal; vollständige Protokollprüfung nicht bestätigt |
+| Sensorerkennung und vorhandene Verbraucher | Bestanden | 51 Sensoren, nach manueller Entfernung eines Verbrauchers aus der nativen Verbraucherliste 17 eingebunden, einer offen, drei zur Prüfung |
+| Erneute Erkennung eines bekannten Verbrauchers | Bestanden | Vorhandener Shelly erscheint als offen; keine erneute Entdeckungsbenachrichtigung, entsprechend der bestehenden Entdeckungs-Deduplizierung |
+| Automatikmodus mit Freigabe | Bestanden | Bestätigungsdialog erscheint; danach Markierung für den nächsten Scan |
+| Automatische Einbindung bei inaktivem EDM-Tab | Bestanden | Maintainer wechselte zum Energie-Tab; dort erschien die Erfolgsmeldung |
+| Native Energieansicht | Bestanden | Der freigegebene Verbraucher ist im Einzelgeräte-Diagramm sichtbar |
+| Erfolgsmeldung mit Neuladehinweis | Bestanden | Neue Meldung einschließlich Hinweis auf Neuladen des Dashboards bzw. App-Neustart sichtbar |
+
+Keine personenbezogenen Gerätebezeichnungen, Entitäts-IDs oder Screenshots
+werden im Repository veröffentlicht. Der EDM-Tab war bei der Erfolgsmeldung
+laut Maintainer nicht der aktive Tab; dies ist kein isolierter Nachweis eines
+Scans bei vollständig geschlossenem EDM-Tab oder Browser. Ein Schreibfehler
+wurde nicht auf der produktiven Instanz provoziert.
+
+### Noch offen
+- [ ] Vollständiges HA-Backup und Prüfung aller HA-Protokolle ausdrücklich bestätigen.
+- [ ] Ignorierliste nach Update überprüfen; Modus nach dem Test wieder auf Benachrichtigen stellen (Rückmeldung offen).
+- [ ] Hintergrundscan bei vollständig geschlossenem EDM-Tab separat bestätigen.
+- [ ] Schreibschutz im echten HA-Testsystem bei simuliertem Fehler verifizieren;
+  nicht auf der produktiven Installation absichtlich stören.
+- [ ] Unabhängige Installation, Browser-Smoke-Test in geeigneter Umgebung,
+  CI und weitere Sicherheits-/Lizenzprüfung vor der öffentlichen Beta.
+
+Die ausführbaren Dateien wurden nach dem beobachteten Test nicht geändert.
+Nur die Dokumentation wurde ergänzt; das ursprüngliche Testarchiv wird
+nicht überschrieben.

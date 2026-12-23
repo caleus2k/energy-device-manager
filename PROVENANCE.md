@@ -64,6 +64,35 @@ and IMPORT_HISTORY.md is new project prose written with ChatGPT assistance;
 no third-party implementation was added. The tested 0.2.1 executable
 files are unchanged. GitHub is not yet a public distribution channel.
 
+## 0.3.0-beta.1 revision (2026-12-23)
+
+Original project-specific write-guard logic, acknowledgement command, UI,
+notifications, tests and documentation developed with ChatGPT assistance in
+response to the maintainer's live test and the private staging checklist.
+No third-party source was intentionally copied or adapted; no dependencies,
+artwork or new license terms were introduced. Existing Store API use was
+reviewed against A21 (development branch; the exact 2026.11.1 revision was
+not accessible). The supported manifest version format was checked against
+A22. These are interface references, not imported implementations. The initial archive preceded live HA verification; afterward, on 2026-12-23,
+the maintainer confirmed the normal automatic-addition scenario, not the
+write-guard failure path. Only project documentation was edited after this
+test. No screenshots, private device labels or entity IDs are redistributed.
+
+| Changed files | Origin of changed lines |
+| --- | --- |
+| engine.py, runtime.py, static/panel.js (component folder) | Original safety logic, UI and notifications; existing HA APIs, A16 and A21 |
+| __init__.py, manifest.json, package.json | Original version metadata and versioned panel registration; A1, A5, A22 |
+| tests/test_engine.py, tests/test_runtime.py, tests/panel.test.js, tests/mock-panel.html, tests/browser_smoke.py | Original regression fixtures and version changes; fictional data |
+| README files, CHANGELOG.md, TESTING.md, RELEASE_CHECKLIST.md, ROADMAP.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md | Original project prose and documentation of references; license notices unchanged in substance |
+
+2026-12-23 additional interface references:
+
+- A21: Home Assistant Core Store interface, direct async_save and error
+  propagation on development branch:
+  https://github.com/home-assistant/core/blob/dev/homeassistant/helpers/storage.py
+- A22: Home Assistant Contributors manifest version field:
+  https://contributors.home-assistant.io/core/integrations/manifest/
+
 ## Per-file origin (all lines unless stated otherwise)
 
 | Files | Origin | API/reference IDs | SPDX |
@@ -82,7 +111,7 @@ files are unchanged. GitHub is not yet a public distribution channel.
 | package.json | New project metadata; standard Node ESM/test configuration | — | MIT |
 | LICENSE and custom_components/energy_device_manager/LICENSE | Standard MIT template, copyright notice provisional; integration copy retained for standalone installation | L1 | MIT |
 | README.md, README.de.md, PROVENANCE.md, THIRD_PARTY_NOTICES.md, CONTRIBUTING.md, CHANGELOG.md, ROADMAP.md, .gitignore | New prose/configuration | A1–A20, L1–L4 | MIT |
-| custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration at the original 0.2.1 snapshot; staging-level provenance has extra import documentation | — | MIT |
+| custom_components/energy_device_manager/PROVENANCE.md and THIRD_PARTY_NOTICES.md | Exact project-document copies packaged with integration from 0.3.0-beta.1 onward; historical snapshots unchanged | — | MIT |
 | licenses/Apache-2.0.txt and custom_components/energy_device_manager/licenses/Apache-2.0.txt | Unmodified standard Apache license text for informational upstream reference, obtained from system common license files | L2, L3 | Apache-2.0 (license text) |
 
 The static files and fixtures contain no third-party graphics, fonts,

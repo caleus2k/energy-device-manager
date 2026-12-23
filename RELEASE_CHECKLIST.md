@@ -3,7 +3,7 @@
 Project repository: https://github.com/caleus2k/energy-device-manager
 Owner/maintainer handle provided by the project initiator: @Caleus2k.
 Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public release.
-No runtime implementation changes in this staging commit.
+2026-12-23: 0.3.0-beta.1 private candidate tested by maintainer; see TESTING.md.
 
 ## Verified baseline
 
@@ -22,10 +22,10 @@ No runtime implementation changes in this staging commit.
 
 ## Before publishing the beta
 
-- [ ] Verify and improve error handling for uncertain native energy writes;
+- [x] Verify and improve error handling for uncertain native energy writes;
   a failed background write must not lead to an unnoticed later automatic
   enrollment. Preserve single-use approval and duplicate protection.
-- [ ] Add a clear reload hint to automatic success notices and regression test it.
+- [x] Add a clear reload hint to automatic success notices and regression test it.
 - [ ] Review frontend permissions, lifecycle/unload and UI error states.
 - [ ] Confirm compatibility with the actual supported HA Core release;
   the energy manager is an internal API and can change. Document minimum
@@ -41,8 +41,10 @@ No runtime implementation changes in this staging commit.
   are assumed by this staging step.
 - [ ] Update manifest documentation and issue-tracker links, maintainer handle,
   HACS/Marketplace metadata, README, badge/icon and release notes.
-- [ ] Keep auto mode opt-in. Test release candidate again on the existing HA
-  instance, then invite independent testers.
+- [x] Retest opt-in and explicit single approval on existing HA: successful
+  automatic addition with inactive EDM tab, native dashboard entry and reload hint.
+- [ ] Confirm fully closed-tab operation and test write guard on separate real
+  HA test instance; invite independent testers.
 - [ ] Explicit approval from the maintainer to change repository visibility.
 - [ ] Marketplace submission only after the required checks and a suitable full
   release, with the public catalog process checked against current documentation.
@@ -51,5 +53,7 @@ No runtime implementation changes in this staging commit.
 
 This is a preliminary source review and packaging checkpoint, not a completed
 security or licensing certification. See TESTING.md for what was actually
-observed. The original beta implementation is still to be prepared; this
-private upload is the reproducible baseline.
+observed. The candidate passed 46 simulated tests and the maintainer's live
+automatic-addition scenario; it is not a completed public beta. No deliberate
+failure was provoked on production HA. The fully closed-tab scenario and real
+write-guard failure test remain open.

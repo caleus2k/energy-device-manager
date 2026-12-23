@@ -1,12 +1,12 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Version 0.2.1-alpha – 19.12.2026 · unveröffentlichte Testversion**
+**Version 0.3.0-beta.1 – 23.12.2026 · interner Testkandidat**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
 erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 
-## Update von 0.1.1 oder Erstinstallation
+## Update von 0.2.1 oder Erstinstallation
 
 1. Erstelle ein vollständiges Home-Assistant-Backup.
 2. Entpacke die ZIP-Datei.
@@ -19,6 +19,30 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
    hinzufügen → Energy Device Manager.
 6. Öffne den Seitenleisteneintrag mit einem Administratorkonto. Lade den
    Browser ggf. vollständig neu oder schließe und öffne die Companion-App.
+
+## Neu in 0.3.0-beta.1
+
+- Vor jedem Schreibvorgang wird eine Sperrmarkierung in den EDM-Einstellungen
+  gespeichert. Bei nicht eindeutig bestätigtem Ergebnis bleiben weitere
+  EDM-Schreibvorgänge (auch nach einem normalen Neustart) gesperrt.
+  Der Hintergrundscan und die Anzeige können weiterlaufen.
+- Prüfe bei einer Sperre zuerst die nativen Energie-Einstellungen, dann
+  „Prüfung bestätigen“ in EDM. Damit wird auf „Benachrichtigen“ gewechselt
+  und alle ausstehenden Automatikfreigaben werden verworfen. Die Bestätigung
+  schreibt selbst keinen Energie-Eintrag.
+- Automatische Erfolgsmeldungen enthalten einen Hinweis zum Neuladen des
+  Energie-Dashboards bzw. Neustart der App.
+- Vorhandene Ignorierliste und Einstellungen werden beibehalten.
+- 46 automatisierte Tests mit simulierten Schnittstellen sind bestanden.
+  Live-Test am 23.12.2026: Update, Erkennung, freigegebene Automatik bei
+  inaktivem EDM-Tab, nativer Dashboard-Eintrag und Erfolgsmeldung bestätigt.
+  Schreibfehler wurden nur simuliert; vollständig geschlossener Tab und
+  unabhängige Installation bleiben offen. Siehe [TESTING.md](TESTING.md).
+
+Die Sperre setzt eine funktionsfähige Speicherung voraus. Sie ist keine
+Garantie gegen Dateisystemfehler oder gleichzeitige Änderungen durch HA
+selbst. Während einer aktiven Sperre nicht auf eine ältere EDM-Version
+zurückwechseln: ältere Versionen kennen diese Schutzfunktion nicht.
 
 ## Fehlerkorrektur 0.2.1
 

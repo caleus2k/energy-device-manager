@@ -2,7 +2,7 @@
 
 ## Redistributed code or assets
 
-None intentionally included in releases 0.1.0, 0.1.1, 0.2.0 and 0.2.1. No external runtime libraries,
+None intentionally included in releases 0.1.0, 0.1.1, 0.2.0, 0.2.1 and the 0.3.0-beta.1 candidate. No external runtime libraries,
 vendor JavaScript, CSS, fonts, artwork, or Home Assistant source files are
 bundled. This project uses its own implementation, calls Home Assistant APIs,
 and uses the theme supplied by the existing Home Assistant frontend.
