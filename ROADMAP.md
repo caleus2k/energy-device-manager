@@ -36,7 +36,7 @@ The project maintainer decides the release milestones.
 - [x] Maintainer's live beta.1 update and approved automatic addition with inactive EDM tab; revised notice and native dashboard entry verified
 - [x] Beta.2 update, normal startup and practical closed-client automatic addition scenario
 - [x] Beta.3 local lifecycle and validation-warning hardening, 59 tests
-- [ ] Beta.3 live repeat and hosted CI
+- [x] Beta.3 live repeat and hosted CI reported successful by maintainer
 - [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), independent tester and write-guard checks
 
 ## Public release
@@ -49,4 +49,5 @@ The project maintainer decides the release milestones.
 - [x] First hosted CI run successful (21 seconds)
 - [ ] Real Home Assistant integration tests and support policy
 - [x] Review current Marketplace requirements; beta.2 metadata, local brand and package checks
-- [ ] Verified pinned official HACS and Hassfest actions, real Marketplace install/update, full release and default-catalog submission
+- [x] Official HACS/Hassfest wrapper revisions and main licenses reviewed; manual validation workflow prepared
+- [ ] Successful official validator runs, real Marketplace install/update, full release and default-catalog submission

@@ -3,7 +3,7 @@
 Project repository: https://github.com/caleus2k/energy-device-manager
 Owner/maintainer handle provided by the project initiator: @Caleus2k.
 Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public release.
-2026-12-23: private beta.1 and beta.2 candidates tested by maintainer; see TESTING.md.
+2026-12-23: private beta.1, beta.2 and beta.3 candidates tested by maintainer; see TESTING.md.
 
 ## Verified baseline
 
@@ -27,7 +27,7 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   enrollment. Preserve single-use approval and duplicate protection.
 - [x] Add a clear reload hint to automatic success notices and regression test it.
 - [x] Targeted source review and simulated non-admin, startup/unload and UI error tests; see REVIEW.md.
-- [ ] Beta.3 repeat live test and green hosted CI.
+- [x] Beta.3 repeat practical test and green hosted CI reported by maintainer.
 - [ ] Confirm compatibility with the actual supported HA Core release;
   the energy manager is an internal API and can change. Document minimum
   version and any known incompatible versions.
@@ -41,13 +41,15 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
 - [x] Maintainer chose Apache-2.0 for future versions and public handle Caleus2k only; NOTICE and full historical MIT license retained.
 - [ ] Final rights/license review; distinguish consulted APIs, project
   code, standard license templates and external CI actions. Confirm maintainer
-  attribution and rights before a public distribution. Verify license and
-  dependency notices at the pinned checkout revision (see THIRD_PARTY_NOTICES.md).
+  attribution and rights before a public distribution. Pinned action primary
+  licenses and checkout dependency-license directory reviewed; full transitive
+  dependency/container review is not complete (see THIRD_PARTY_NOTICES.md).
 - [x] Prepare manifest documentation/issue links, maintainer handle,
   HACS metadata, README, original icon and numbered candidate release notes.
 - [x] GitHub topics configured by maintainer.
-- [ ] Confirm Issues, add pinned/reviewed official validators, test actual
-  Marketplace custom repository installation and updates; see HACS_PREPARATION.md.
+- [x] Pinned validator definitions and primary licenses checked; manual-only workflow prepared.
+- [ ] Confirm Issues, verify both validator results, test actual Marketplace
+  custom repository installation and updates; see HACS_PREPARATION.md.
 - [x] Retest opt-in and explicit single approval on existing HA: successful
   automatic addition with inactive EDM tab, native dashboard entry and reload hint.
 - [x] Beta.2 practical closed-client background scenario passed per maintainer:
@@ -77,7 +79,7 @@ a completed public beta. No deliberate failure was provoked on production HA.
 Precise write timing was not independently logged. The real write-guard failure
 and independent installation tests remain open.
 
-Beta.3 review: 59 simulated/local tests passed; the executable changes have
-not yet been verified in live Home Assistant. The active remote is not
+Beta.3 review: 59 simulated/local tests passed; the maintainer reported
+successful hosted CI and the practical repeat test on the existing installation. The active remote is not
 accessible to the reviewing assistant. See REVIEW.md for the precise review
 scope and remaining checks. Retain private visibility until separately approved.

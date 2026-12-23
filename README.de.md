@@ -11,7 +11,8 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 - Teilweise eingerichtete Hintergrundprüfungen werden bei Startfehlern aufgeräumt.
 - Ohne bestätigten Dialog erfolgt nach Navigation keine neue Freigabe.
 - Hinweise oder Ausfälle der zusätzlichen HA-Validierung werden gelb statt grün angezeigt.
-- 59 lokale automatisierte Tests bestanden; der echte HA-Test von Beta.3 steht noch aus.
+- 59 lokale automatisierte Tests bestanden; GitHub-Testlauf und Praxistest
+  von Beta.3 laut Maintainer erfolgreich (23.12.2026).
 
 ## Neu in 0.3.0-beta.2
 
@@ -25,8 +26,9 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 
 **EDM ist noch nicht über den Marketplace verfügbar:** Das Repository ist
 privat. Home Assistant ab 2026.11 enthält den Marketplace; die technischen
-HACS-Bezeichnungen bleiben erhalten. Offizielle HACS-/Hassfest-Prüfungen,
-eine Freigabe und ein echter Marketplace-Installationstest stehen aus.
+HACS-Bezeichnungen bleiben erhalten. Der manuelle HACS-/Hassfest-Prüfworkflow
+ist vorbereitet. Erfolgreiche offizielle Prüfungen, Freigabe und ein echter
+Marketplace-Installationstest stehen noch aus.
 Details: [Marketplace-Vorbereitung](HACS_PREPARATION.md) und [Prüfbericht](REVIEW.md).
 
 ## Update von einer früheren EDM-Version oder Erstinstallation

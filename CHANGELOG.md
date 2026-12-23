@@ -1,5 +1,17 @@
 # Changelog
 
+## Repository maintenance – Marketplace validators (2026-12-23)
+
+- Maintainer confirmed green hosted beta.3 regression CI and successful practical HA tests. See TESTING.md.
+- Added manual-only Marketplace validation workflow with two independent jobs:
+  HACS (integration category, no ignored checks) and Hassfest. Both action
+  wrappers are pinned to maintainer-retrieved commits; upstream definitions
+  and licenses checked at those commits. The validator container images remain
+  upstream-controlled and mutable; see THIRD_PARTY_NOTICES.md.
+- Read-only repository token, no PAT, no scheduled or automatic validator run.
+  Actual hosted validator results and independent installation remain pending.
+- No integration code, version, application dependencies or storage changes.
+
 ## 0.3.0-beta.3 – 2026-12-23 (private review candidate)
 
 - Clean up partially registered scan subscriptions after a setup failure;

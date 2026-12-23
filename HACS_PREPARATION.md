@@ -16,9 +16,9 @@ publication. The separate historical archive must never be published.
 | Description and topics | Reported configured |
 | Issues enabled | Verify on GitHub |
 | Local regression and package checks | 59 tests passed for beta.3 |
-| GitHub automated regression | Beta.3 run pending |
-| Official HACS action, no ignored checks | Pending |
-| Official Hassfest | Pending |
+| GitHub automated regression | Beta.3 passing run reported |
+| Official HACS action, no ignored checks | Manual workflow prepared; run pending |
+| Official Hassfest | Manual workflow prepared; run pending |
 | Marketplace custom repository install/update | Pending public approval and release |
 | Default catalog listing | Not submitted |
 
@@ -33,13 +33,31 @@ numbered releases should be offered, not an unfinished default branch.
    all remote history, branches, tags, log and release metadata for private
    information. Check that the old archive remains private.
 3. Review rights, attribution and exact external CI references and notices.
-   The HACS action repository advertises MIT; the Hassfest action repository
-   advertises Apache-2.0. Exact immutable revisions and dependency notices
-   are outstanding. They will be enabled only after review; no changes to
-   the existing regression workflow in beta.3.
-4. Retest the complete candidate on existing HA after a backup. A separate
+   Exact wrapper definitions and main license files reviewed at the
+   supplied commits; container images remain mutable. See THIRD_PARTY_NOTICES.md.
+   The existing regression workflow is unchanged.
+4. Beta.3 practical repeat test after the provided instructions: reported
+   successful by the maintainer. A separate
    local VM is deferred due to resource constraints; do not deliberately
    provoke an uncertain write on production HA. Independent tests remain open.
+
+## Start the official validation
+The new .github/workflows/marketplace.yml has two independent jobs. In the
+active repository, open Actions → Marketplace validation → Run workflow with
+branch main. Confirm both HACS validation and Hassfest validation actually
+completed successfully, rather than skipped. The HACS category is integration;
+no checks are disabled and PR commenting is turned off. Do not add a PAT
+or broaden permissions to force a green result. The private repository may
+not satisfy catalog-specific checks; record failures honestly and rerun after
+approved publication. A successful private trial is not official catalog approval.
+
+Manual dispatch only for now, without a daily schedule, to respect the
+maintainer's private CI quota. The hosted runner uses a short-lived read-only
+repository token; the official validators examine the repository, and do not
+receive Home Assistant credentials. Treat them as externally executed tools,
+not a security sandbox; their container images can change. Review upstream
+updates before repinning; consider Dependabot for GitHub Actions after public
+release. Check the existing zero-dollar budget, do not increase it.
 
 ## Public beta and catalog phase
 Obtain explicit maintainer approval before making the cleaned repository

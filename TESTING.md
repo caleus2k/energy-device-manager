@@ -193,9 +193,13 @@ selbst wurde für diesen Dokumentationsnachtrag nicht geändert.
 - [x] Syntaxprüfung, simulierte Start-/Entladefehler, unterbrochene Scans,
   Abbruch unbestätigter Dialoge, verweigerte Nicht-Admin-Aufrufe und
   zusätzliche Validierungswarnungen geprüft.
-- [ ] Hosted GitHub CI für Beta.3.
-- [ ] Normaler Start, vorhandene Einträge und Ignorierliste, erneuter
-  geschlossener Client-Automatiktest für Beta.3 auf der bestehenden HA-Instanz.
+- [x] Hosted GitHub CI für Beta.3: Maintainer meldet grünen Lauf (23.12.2026).
+- [x] Beta.3-Praxistest auf der bestehenden HA-Instanz: nach Anleitung (Backup, Update,
+  Neustart, EDM/Protokollprüfung, einzelner freigegebener Verbraucher mit
+  geschlossener Oberfläche, drei Minuten warten, Dashboard und Meldung prüfen)
+  meldete der Maintainer alle Tests erfolgreich.
+  Einzelmesswerte, genauer Zeitpunkt, vollständiges Protokoll und separater
+  Nachweis der Ignorierliste wurden dabei nicht übermittelt.
 - [ ] Offizielle HACS-/Hassfest-Prüfungen und unabhängige Marketplace-Installation.
 
 Die bestehende HA-Instanz bleibt die praktische Testumgebung; wegen
@@ -204,3 +208,21 @@ Schreibschutz-Fehlertest wird bis zu einer geeigneten isolierten Umgebung
 oder einem unabhängigen Tester zurückgestellt. Es werden keine absichtlichen
 Schreibfehler im Produktivsystem erzeugt. Die simulierten Tests ersetzen
 diese offenen Prüfungen nicht. Siehe REVIEW.md.
+
+## Marketplace-Prüfworkflow – 23.12.2026
+
+- [x] HACS- und Hassfest-Action-Definitionen samt Hauptlizenzen am vom
+  Maintainer ermittelten Commit eingesehen; auch Checkout-Lizenz am
+  verwendeten Commit sowie dortiges Abhängigkeitslizenzverzeichnis geprüft.
+- [x] Separater manuell startbarer Workflow erstellt. YAML-Struktur,
+  Leserechte, feste Action-Referenzen und fehlende Ausnahmeliste geprüft.
+- [ ] Erster echter GitHub-Lauf der beiden Validatoren auf main.
+- [ ] Bei Bedarf erneute valide Prüfung im öffentlichen Repository.
+- [ ] Ergebnisse, Commit und Links zu vollständigen erfolgreichen Läufen dokumentieren.
+
+Die Validatoren greifen auf ihre jeweils vorgesehene Repository-Quelle
+im GitHub-Runner zu, nicht auf Home Assistant. Sie verwenden veränderliche
+upstream Container-Tags; Ergebnisse sind daher zeitabhängig.
+Ein fehlgeschlagener, übersprungener oder abgebrochener Lauf darf nicht
+als bestanden dokumentiert werden. Kein neues GitHub-Commit oder HA-Update
+wurde vom prüfenden Assistenten ausgeführt.

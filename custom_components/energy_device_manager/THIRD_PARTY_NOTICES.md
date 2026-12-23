@@ -30,13 +30,14 @@ and uses the theme supplied by the existing Home Assistant frontend.
 - GitHub `actions/checkout`, v7.0.1, commit
   `3d3c42e5aac5ba805825da76410c181273ba90b1`.
   Copyright (c) 2018 GitHub, Inc. and contributors; MIT license as stated
-  in upstream main's LICENSE, viewed 2026-12-23. Exact pinned license
-  retrieval was unavailable; verify the revision and its dependencies'
-  notices before public release.
+  in both upstream main and exact pinned LICENSE, viewed 2026-12-23.
+  The upstream dependency-license directory at that revision was confirmed;
+  individual transitive notices were not exhaustively reviewed.
   - Release: https://github.com/actions/checkout/releases/tag/v7.0.1
   - Revision: https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1
   - Current upstream license: https://github.com/actions/checkout/blob/main/LICENSE
-  - Pinned license (verification pending): https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE
+  - Pinned license (verified 2026-12-23): https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE
+  - Upstream dependency notices: https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1/.licenses/npm
   - Use: external execution by GitHub Actions only. Neither upstream action
     code nor its dependencies are copied, vendored, packaged or redistributed
     by EDM. The complete upstream license and dependency notices remain
@@ -61,12 +62,42 @@ not derived from Home Assistant's branding or third-party artwork. Pillow
 13.0.0 was used solely as an authoring tool in the preparation workspace;
 neither Pillow nor any of its dependencies is bundled or required by EDM.
 The new metadata and packaging tests have no external dependencies.
-HACS and Hassfest are consulted/planned external CI tools, not yet enabled
-or bundled. Their exact revisions and notices remain to be verified.
+At beta.2 preparation, HACS and Hassfest were planned CI tools, not yet
+enabled or bundled (see subsequent workflow update below).
 
 ## Beta.3 review
 
 No new third-party components, assets or external CI references introduced
 in this candidate. The original EDM code, tests and documentation changes
-use Apache-2.0. Upstream HACS action and Hassfest are still planned
-CI-only tools; exact pinned revisions and applicable notices remain open.
+use Apache-2.0. At this stage the validator references were still planned;
+the later repository-only workflow update below records the exact revisions.
+
+## Marketplace validation workflow (repository-only update, 2026-12-23)
+
+- `hacs/action`: commit `1ebf01c408f29afcb6406bd431bc98fd8cbb15aa`.
+  MIT; copyright (c) 2020–2022 HACS @hacs. The maintainer retrieved this
+  main ref via git ls-remote; the exact action definition and license were
+  then inspected in the public GitHub UI.
+  - Definition: https://github.com/hacs/action/blob/1ebf01c408f29afcb6406bd431bc98fd8cbb15aa/action.yml
+  - License: https://github.com/hacs/action/blob/1ebf01c408f29afcb6406bd431bc98fd8cbb15aa/LICENCE
+  - Underlying tool: upstream image ghcr.io/hacs/action:main, a mutable tag.
+    Uses the short-lived GitHub token. The EDM workflow supplies integration
+    category, disables PR commenting, and does not ignore checks.
+- `home-assistant/actions/hassfest`: commit
+  `9e9565e68f5a70d874202871f4c4064d23814235`. Apache-2.0 at that repository
+  revision; Home Assistant authors and contributors. The maintainer retrieved
+  the master ref; the exact action definition and root license were inspected.
+  - Definition: https://github.com/home-assistant/actions/blob/9e9565e68f5a70d874202871f4c4064d23814235/hassfest/action.yml
+  - License: https://github.com/home-assistant/actions/blob/9e9565e68f5a70d874202871f4c4064d23814235/LICENSE
+  - Uses the upstream ghcr.io/home-assistant/hassfest image (implicit latest
+    tag) with the runner's checked-out workspace mounted into its container.
+
+EDM references the published actions in GitHub CI only. No action
+implementation, container, third-party notices from these images, or
+dependencies are copied or distributed in the EDM package. Image contents,
+full transitive licenses and all executable paths have not been independently
+audited. Pinning action wrappers does not pin the image digests. Both wrappers
+and their main licenses were inspected, not the complete supply chain.
+Manual dispatch, read-only repository token, no HA credentials or PAT,
+no automatic schedule; existing regression CI unchanged. Runtime use of EDM
+remains independent of GitHub. See PROVENANCE.md and HACS_PREPARATION.md.

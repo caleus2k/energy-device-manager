@@ -25,15 +25,16 @@
   patterns. This is not exhaustive and does not verify the active remote,
   image metadata, arbitrary secrets, profile or remote workflow logs.
 - The component and repository LICENSE, historical MIT file and NOTICE
-  agree byte for byte. No new runtime or CI dependencies introduced.
-  Source/rights review remains preliminary; pinned checkout notices and
-  official validation tool revisions remain to be verified.
+  agree byte for byte. No new runtime dependencies introduced.
+  A subsequent repository-only update prepares external CI validators; their
+  exact wrapper definitions and main licenses were reviewed, not their full
+  container code or all transitive dependency notices. See THIRD_PARTY_NOTICES.md.
 
 ## Residual limitations and test gates
 - The native Energy manager is an internal API. The only live test
-  baseline is the maintainer's known installation; beta.3 must be
-  retested. No official validator or actual HA integration suite was
-  run for this candidate.
+  baseline is the maintainer's known installation; beta.3 practical repeat
+  and hosted regression tests were reported successful on 2026-12-23.
+  No official validator or actual HA integration suite was run yet.
 - EDM's lock does not serialize native HA/UI or other integrations.
   A concurrent native update between the final check and partial write
   may still be lost; there is no verified atomic compare-and-swap. Avoid

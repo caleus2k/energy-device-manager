@@ -45,8 +45,9 @@ Gotify integration or automatic power-to-energy helper creation.
 EDM is being prepared for the built-in Home Assistant Marketplace (Core
 2026.11 onward). The technical HACS metadata and catalog remain in use.
 The repository is private; installation via Marketplace is not available yet.
-The initial minimum Core version is 2026.11.1. Official validators, public
-release and an actual Marketplace installation/update remain pending. See
+The initial minimum Core version is 2026.11.1. The official validator workflow
+is prepared for manual execution; passing runs, public release and actual
+Marketplace installation/update remain pending. See
 [Marketplace preparation](HACS_PREPARATION.md) and [review](REVIEW.md).
 
 ## Installation / update
@@ -81,7 +82,8 @@ the fully closed-tab scenario was still pending for beta.1. On beta.2,
 the maintainer reported normal startup and a successful approved addition
 after the agreed closed-client procedure and three-minute wait. The exact
 write timing was not independently logged; independent installation and a
-real write-guard failure test remain pending.
+real write-guard failure test remain pending. The maintainer subsequently
+reported successful beta.3 hosted regression CI and repeat practical tests.
 See [TESTING.md](TESTING.md).
 The private
 energy manager API may change; its exact target source revision could not be

@@ -55,7 +55,9 @@ outbound telemetry calls; this is not a complete security audit.
 | Historical EDM MIT notice | MIT, unchanged original copyright wording | Full text in both licenses/MIT-legacy.txt copies |
 | Home Assistant Core and frontend | Apache-2.0 verified on upstream dev branches | Host APIs/themes, no bundled upstream implementation |
 | Probatio (HA validation alias) | MIT per upstream license page | Host-provided, not bundled |
-| GitHub actions/checkout v7.0.1 | MIT on upstream main; pinned revision and dependency notices still to verify | External hosted CI only; not bundled |
+| GitHub actions/checkout v7.0.1 | MIT at exact pinned revision; dependency-license directory checked, individual transitive notices not exhaustively audited | External hosted CI only; not bundled |
+| HACS action | MIT at pinned wrapper commit | CI only, not bundled; mutable upstream image |
+| Home Assistant Hassfest action | Apache-2.0 at pinned wrapper commit | CI only, not bundled; mutable upstream image |
 | Playwright Python (optional tests) | Apache-2.0 verified on upstream main | Development tool, not bundled |
 | Python standard library, Node/browser/runner tools | Host-provided terms for installed tools and dependencies | Not bundled or relicensed |
 
@@ -70,7 +72,8 @@ is copied or distributed. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
 - [x] Keep earlier MIT grants and notice text, include full Apache license and NOTICE.
 - [x] Review manifest, package dependency declaration, imports and direct network-call indicators.
 - [ ] Confirm rights for all contributions; identify any outside code not yet disclosed.
-- [ ] Verify checkout LICENSE and dependency notices at the exact pinned revision.
+- [x] Inspect pinned checkout license and location of upstream dependency notices; inspect both pinned validator wrapper licenses.
+- [ ] Review all applicable transitive licenses/notices and rights before any future vendoring or redistribution; no external CI implementation is bundled.
 - [x] Separate private archive and cleaned active history; maintainer confirmed
   eight local commits and all-object scan with no old personal email address,
   neutral first five identities, noreply latest three and successful CI.
@@ -100,8 +103,12 @@ is copied or distributed. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
 - Probatio license: https://probatio.frenck.dev/project/license/
 - Playwright Python: https://github.com/microsoft/playwright-python/blob/main/LICENSE
 - GitHub Checkout main license: https://github.com/actions/checkout/blob/main/LICENSE
-- Exact pinned checkout license (retrieval unavailable; verification open):
+- Exact pinned checkout license (verified 2026-12-23):
   https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE
 - GitHub author settings and email privacy:
   https://docs.github.com/en/desktop/configuring-and-customizing-github-desktop/configuring-git-for-github-desktop
   https://docs.github.com/en/account-and-profile/concepts/email-addresses
+
+- Pinned validator licenses and action definitions (23.12.2026): see
+  THIRD_PARTY_NOTICES.md for immutable links and scope of review. No external
+  action source or container is redistributed in this repository.

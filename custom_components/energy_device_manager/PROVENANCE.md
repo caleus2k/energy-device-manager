@@ -314,3 +314,24 @@ lines | SPDX license | unchanged/adapted | required notices | verification date.
   Immutable validator revisions and pinned checkout license/dependency notices
   could not be fully retrieved. External validation tools remain unconfigured
   until their exact references and notices can be reviewed.
+
+## Marketplace validation workflow and live-test follow-up (2026-12-23)
+
+- Original project workflow .github/workflows/marketplace.yml; manual dispatch
+  on main, two independent hosted jobs, read-only repository permissions,
+  limited timeouts, no schedule, no ignored HACS checks. Reuses existing
+  checkout reference and adds two official wrapper references at full commits.
+  Maintainer confirmed beta.3 CI and practical HA scenario successful; no new
+  executable integration code, storage schema, assets or version changes.
+- HACS interface contract: https://hacs.xyz/docs/publish/action/
+- Hassfest interface contract: https://contributors.home-assistant.io/blog/2020/04/16/hassfest/
+- Catalog process: https://contributors.home-assistant.io/marketplace/guides/catalog/
+- Maintainer supplied exact full git ls-remote refs; the public GitHub UI
+  subsequently displayed both pinned wrapper definitions and primary license
+  files. Checkout v7.0.1 exact LICENSE (MIT) and .licenses/npm directory
+  found at its already pinned SHA. See THIRD_PARTY_NOTICES.md for all
+  immutable permalinks. Earlier inaccessible exact-source notes are
+  superseded only for these inspected files. Images and all dependency
+  license contents were not exhaustively audited. No vendor code or
+  documentation example copied or redistributed; interface requirements
+  used to construct the project-specific workflow.
