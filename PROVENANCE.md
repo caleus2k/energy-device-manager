@@ -124,9 +124,64 @@ step; installed provenance/notice files reflect the delivered beta.1 snapshot.
 The action license at the exact pinned revision and its upstream dependency
 notices must still be verified before public release; retrieval of the LICENSE
 at that revision failed in this environment. No claim of a completed audit is
-made. The GitHub-hosted CI run has not yet been observed.
+made. The first hosted CI run was reported successful by the maintainer on
+2026-12-23 (EDM tests #1, commit 09705a4, 21 seconds; summary screenshot).
 
-## Per-file origin (all lines unless stated otherwise)
+## Apache-2.0 license transition (private staging, 2026-12-23)
+
+The project initiator and maintainer chose Apache License 2.0 for future
+EDM releases and public attribution exclusively as **Caleus2k**.
+The original 0.1.0–0.2.1 and 0.3.0-beta.1 archive licenses remain MIT.
+Prior grants are unaffected; unchanged portions available under earlier
+MIT grants may still be used under those grants. This transition covers
+project material to the extent the project has the rights to license it.
+The OpenAI European terms' assignment of any rights in output is qualified
+by applicable law; purely AI-generated material may not be copyrightable.
+This is not a claim of exclusive human authorship or a completed rights audit.
+The provisional legacy copyright wording is retained; the NOTICE names
+the project initiator and maintainer and openly acknowledges ChatGPT assistance.
+
+- Both new LICENSE files are byte-for-byte copies of the already included
+  standard Apache 2.0 text (L3, L6). Its original origin is recorded below.
+- Both licenses/MIT-legacy.txt copies retain the preceding full MIT license
+  with its original copyright notice, byte-for-byte.
+- NOTICE and LICENSING.md are new original project documentation.
+- Existing code, test and workflow SPDX identifiers and package.json license
+  metadata reflect the current Apache-2.0 project license. Existing
+  copyright lines are preserved; executable statements are unchanged.
+- The documentation and NOTICE/legacy license copies are updated for the
+  next distribution. No historic Git commit or delivered archive is rewritten.
+  No new numbered integration release is being created in this staging change.
+- No new third-party code or dependencies were added. External licenses stay
+  intact. No outbound tracking, registration or license verification was added.
+
+Additional references checked 2026-12-23:
+
+- L6: Apache Software Foundation, Apache License 2.0, section 4 (redistribution
+  and relevant NOTICE attribution), OSI approval and official text:
+  https://www.apache.org/licenses/LICENSE-2.0
+  https://opensource.org/license/apache-2.0
+- L7: OpenAI Europe Terms of Use, Content / ownership and similarity:
+  https://openai.com/policies/eu-terms-of-use/
+- L8: German Copyright Act, section 69a (protection of computer programs):
+  https://www.gesetze-im-internet.de/urhg/__69a.html
+- L9: OSI Open Source Definition / no purpose-of-use restrictions:
+  https://opensource.org/osd
+- L10: HACS catalog license validation:
+  https://hacs.xyz/docs/publish/include/
+- L11: GitHub author identity and email privacy:
+  https://docs.github.com/en/desktop/configuring-and-customizing-github-desktop/configuring-git-for-github-desktop
+  https://docs.github.com/en/account-and-profile/concepts/email-addresses
+
+## Per-file origin (historical MIT baseline and subsequent CI setup)
+
+The following table records the **pre-transition** license identifiers for
+historical origin. For current license metadata: original project source,
+tests, workflow and documentation in the prepared repository are Apache-2.0
+to the extent of licensable rights; the historical MIT text in legacy files
+and pre-transition snapshots remains unchanged. The new NOTICE, LICENSING.md
+and revised prose are original project material under Apache-2.0. The official
+standard Apache and legacy MIT license texts are preserved, not modified.
 
 | Files | Origin | API/reference IDs | SPDX |
 | --- | --- | --- | --- |

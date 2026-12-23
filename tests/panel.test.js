@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 // Minimal in-process DOM stand-in for testing interactions, not browser rendering.
 import test from "node:test";

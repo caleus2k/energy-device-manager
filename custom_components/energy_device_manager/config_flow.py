@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 """UI-only setup for a single Energy Device Manager installation."""
 

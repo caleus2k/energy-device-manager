@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 """HA-independent backend tests, including restart and write failure."""
 import asyncio

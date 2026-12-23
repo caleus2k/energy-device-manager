@@ -35,8 +35,10 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
 - [ ] Confirm stable identity, multiple-meter cases and physical overlap
   limitations. Detection cannot establish actual energy direction/topology.
 - [x] Prepare basic CI for all existing 46 HA-independent tests and syntax checks.
-- [ ] Confirm successful GitHub-hosted run, add real HA integration tests.
-- [ ] Review licenses and reference records; distinguish consulted APIs, project
+- [x] First hosted run passed (EDM tests #1, 21 seconds, commit 09705a4, maintainer screenshot).
+- [ ] Add real HA integration tests.
+- [x] Maintainer chose Apache-2.0 for future versions and public handle Caleus2k only; NOTICE and full historical MIT license retained.
+- [ ] Final rights/license review; distinguish consulted APIs, project
   code, standard license templates and external CI actions. Confirm maintainer
   attribution and rights before a public distribution. Verify license and
   dependency notices at the pinned checkout revision (see THIRD_PARTY_NOTICES.md).
@@ -46,6 +48,8 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   automatic addition with inactive EDM tab, native dashboard entry and reload hint.
 - [ ] Confirm fully closed-tab operation and test write guard on separate real
   HA test instance; invite independent testers.
+- [ ] Verify all Git author/committer names, emails, profile information, history and artifacts for unintended personal data; maintain private source history until reviewed.
+- [ ] Create a new numbered installable version for the Apache-2.0 release; do not silently replace the MIT beta.1 archive.
 - [ ] Explicit approval from the maintainer to change repository visibility.
 - [ ] Marketplace submission only after the required checks and a suitable full
   release, with the public catalog process checked against current documentation.

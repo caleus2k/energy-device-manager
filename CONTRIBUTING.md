@@ -13,8 +13,10 @@ Before submitting changes:
 - Do not use sources with absent or unclear redistribution rights.
 - List new dependencies, their licenses and required notices.
 - Disclose AI assistance and verify generated code and source claims.
-- Verify that you have the right to submit changes under the project license
-  or clearly identify the separately licensed material.
+- Verify that you have the right to submit changes under the current
+  Apache-2.0 project license or clearly identify separately licensed
+  material. Preserve relevant NOTICE attributions and historical MIT notices;
+  identify changed files and do not claim sole human authorship of generated code.
 - Never commit tokens, private entity inventories, internal URLs, or user data.
 - Run the automated tests and report what was actually tested versus simulated.
 

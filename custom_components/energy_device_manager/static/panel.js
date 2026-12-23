@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 // Original UI. Home Assistant panel and WebSocket API references: PROVENANCE.md.
 import { groupSensors, formatReading } from "./logic.js";

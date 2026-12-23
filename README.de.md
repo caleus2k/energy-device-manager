@@ -1,6 +1,6 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Version 0.3.0-beta.1 – 23.12.2026 · interner Testkandidat**
+**Getesteter Stand: 0.3.0-beta.1 – 23.12.2026 · private Vorbereitung der nächsten Version**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
@@ -151,7 +151,7 @@ bestehenden Python-/JavaScript-Tests auf einem GitHub-Linux-Runner.
 Keine Verbindung zu Home Assistant, keine Paketinstallation, keine
 automatische Veröffentlichung. Die einzige externe Aktion steht mit
 Versions- und Lizenzreferenz in PROVENANCE.md und THIRD_PARTY_NOTICES.md.
-Der erste GitHub-Testlauf ist noch nicht bestätigt. Private Repositorys
+Der erste GitHub-Testlauf war am 23.12.2026 erfolgreich (21 Sekunden). Private Repositorys
 verbrauchen gegebenenfalls das im GitHub-Konto enthaltene CI-Kontingent;
 vorab Abrechnungseinstellungen prüfen.
 
@@ -161,5 +161,13 @@ Eigene neu geschriebene Implementierung mit KI-Unterstützung; keine
 beabsichtigte Quellcode-Übernahme aus EnergyCalc, PowerCalc oder anderen
 Projekten. Alle technischen Referenzen stehen in [PROVENANCE.md](PROVENANCE.md),
 Fremdlizenzen und Hinweise in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-MIT ist die vorgeschlagene Projektlizenz; vor öffentlicher Veröffentlichung
-sind Rechteinhaber, GitHub-Name und Projektdokumentations-URL zu bestätigen.
+Das Projekt wurde von **Caleus2k** initiiert und wird von diesem gepflegt;
+die KI-Unterstützung ist ausdrücklich dokumentiert. Für künftige
+Veröffentlichungen wurde die anerkannte [Apache-2.0-Lizenz](LICENSE) gewählt.
+[NOTICE](NOTICE) enthält die Projektzuordnung. Die früheren ausgelieferten
+MIT-Stände bleiben unverändert; ihre ursprüngliche Lizenz ist in
+[licenses/MIT-legacy.txt](licenses/MIT-legacy.txt) erhalten. Details und
+offene Prüfungen stehen in [LICENSING.md](LICENSING.md). Es gibt keinen
+Tracking- oder Lizenzserver. Die öffentliche Freigabe und ein neuer
+Installationsstand folgen erst nach Prüfung; 0.3.0-beta.1 wird nicht
+nachträglich unter einem anderen Lizenznamen neu ausgeliefert.

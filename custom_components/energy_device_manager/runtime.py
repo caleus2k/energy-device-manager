@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 """Original Home Assistant adapter; API references in PROVENANCE.md."""
 from __future__ import annotations

@@ -25,8 +25,31 @@ and uses the theme supplied by the existing Home Assistant frontend.
   Playwright, available under Apache-2.0:
   https://github.com/microsoft/playwright-python/blob/main/LICENSE
 
-See PROVENANCE.md for the precise consultation ledger and future
-attribution process. The MIT license for EDM does not supersede licenses
-governing external software. The standard MIT template is included as
-LICENSE; the provisional copyright label should be confirmed by the
-maintainer before a public release.
+## CI-only external action (repository maintenance)
+
+- GitHub `actions/checkout`, v7.0.1, commit
+  `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+  Copyright (c) 2018 GitHub, Inc. and contributors; MIT license as stated
+  in upstream main's LICENSE, viewed 2026-12-23. Exact pinned license
+  retrieval was unavailable; verify the revision and its dependencies'
+  notices before public release.
+  - Release: https://github.com/actions/checkout/releases/tag/v7.0.1
+  - Revision: https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1
+  - Current upstream license: https://github.com/actions/checkout/blob/main/LICENSE
+  - Pinned license (verification pending): https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE
+  - Use: external execution by GitHub Actions only. Neither upstream action
+    code nor its dependencies are copied, vendored, packaged or redistributed
+    by EDM. The complete upstream license and dependency notices remain
+    supplied by that project.
+- GitHub-hosted Ubuntu runner and its preinstalled Python/Node/npm tools are
+  provided by the CI service, not distributed by EDM.
+
+See PROVENANCE.md for the consultation ledger and future attribution process.
+The current project license for future releases is Apache-2.0; it does not
+supersede licenses governing external software or prior MIT grants.
+The original full MIT license with its copyright notice is preserved in
+licenses/MIT-legacy.txt. Earlier delivered archives remain MIT. NOTICE
+credits project initiator and maintainer Caleus2k and ChatGPT assistance.
+See LICENSING.md in the repository for the preliminary review and remaining
+rights and privacy checks. No external runtime or CI code was added by this
+license transition.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 """Register the Energy Device Manager's local administrator panel.
 

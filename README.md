@@ -1,12 +1,17 @@
 # Energy Device Manager (EDM)
 
-**0.3.0-beta.1 · 2026-12-23 · private test candidate**
+**Tested baseline: 0.3.0-beta.1 · 2026-12-23 · private staging for the next release**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
 
+Project initiated and maintained by **Caleus2k**, with ChatGPT-assisted
+development. Future releases use Apache-2.0; the original 0.3.0-beta.1
+test archive remains MIT. No change to its tested functional code is
+being released by this repository-only preparation.
+
 [Deutsche Anleitung](README.de.md) · [Code provenance](PROVENANCE.md) ·
-[Third-party notices](THIRD_PARTY_NOTICES.md) · [MIT license](LICENSE)
+[Third-party notices](THIRD_PARTY_NOTICES.md) · [Apache 2.0 license](LICENSE) · [Attribution](NOTICE) · [License history](LICENSING.md)
 
 ## Functionality
 
@@ -95,7 +100,8 @@ to main, pull requests to main, or manually requested runs, with read-only
 permissions and a five-minute job timeout. The action is pinned; there are
 no package installation steps, Home Assistant connection, secrets configured
 by EDM, or automatic releases. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
-The first hosted run is pending; local test results do not prove CI success.
+The first hosted run (EDM tests #1) succeeded on 2026-12-23 in 21 seconds;
+see TESTING.md. A passing CI run does not replace tests on a real HA instance.
 Private repositories may consume the account's included GitHub Actions compute
 usage. Review GitHub billing settings before enabling CI:
 https://docs.github.com/en/billing/concepts/product-billing/github-actions.

@@ -131,7 +131,16 @@ nicht überschrieben.
 
 - [x] Workflow vorbereitet: vorhandene 46 Regressionstests und Python-Syntax.
 - [x] Workflow-Datei lokal als YAML geprüft; Testbefehle erneut lokal ausgeführt.
-- [ ] Erster Testlauf auf GitHub Actions (Status dort noch nicht beobachtet).
+- [x] Erster Testlauf auf GitHub Actions erfolgreich (EDM tests #1,
+  Commit 09705a4, 21 Sekunden laut Screenshot des Maintainers).
 - [ ] Reale HA-Integrationstests und Browser-Smoke-Test nicht in diesem CI-Workflow.
 
 Nur Repository-Wartung; keine Änderung am getesteten Integrationscode.
+
+
+## Lizenz- und Herkunftsupdate – 23.12.2026
+
+Keine Änderung an der Programmlogik; neue SPDX-Kennzeichnung, Dokumentation,
+Lizenzdateien und NOTICE. Der bisherige installierte Beta.1-Stand bleibt
+unverändert. Python-Syntax und alle 46 Regressionstests erneut lokal geprüft.
+Der nächste GitHub-Testlauf nach dem Lizenz-Commit steht noch aus.

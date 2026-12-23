@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
 """Regression test of the actual Bridge.read method with simulated HA APIs.
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## Repository licensing and attribution – 2026-12-23
+
+- Project initiator chose Apache License 2.0 (OSI-approved) for future project
+  releases and public attribution using the handle **Caleus2k** only.
+- Added NOTICE to the repository and integration; original copyright notices
+  and the full historical MIT license are retained. The earlier MIT archives
+  and their license grants are not changed or revoked.
+- Updated current license metadata and source-file SPDX markers. No executable
+  behavior changed; this is private repository staging, not a new numbered
+  Home Assistant release. The next installable archive must have its own
+  new version and matching release tag.
+- Initial license/reference and privacy review recorded in LICENSING.md.
+  Remaining checks are required before public release.
+
 ## Repository maintenance – 2026-12-23
 
 - Prepared GitHub Actions CI for existing Python and JavaScript tests and syntax checks, with read-only repository permission and a pinned checkout action. No changes to the tested 0.3.0-beta.1 integration or version. First hosted run pending.

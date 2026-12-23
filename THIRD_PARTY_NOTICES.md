@@ -44,8 +44,12 @@ and uses the theme supplied by the existing Home Assistant frontend.
 - GitHub-hosted Ubuntu runner and its preinstalled Python/Node/npm tools are
   provided by the CI service, not distributed by EDM.
 
-See PROVENANCE.md for the precise consultation ledger and future
-attribution process. The MIT license for EDM does not supersede licenses
-governing external software. The standard MIT template is included as
-LICENSE; the provisional copyright label should be confirmed by the
-maintainer before a public release.
+See PROVENANCE.md for the consultation ledger and future attribution process.
+The current project license for future releases is Apache-2.0; it does not
+supersede licenses governing external software or prior MIT grants.
+The original full MIT license with its copyright notice is preserved in
+licenses/MIT-legacy.txt. Earlier delivered archives remain MIT. NOTICE
+credits project initiator and maintainer Caleus2k and ChatGPT assistance.
+See LICENSING.md in the repository for the preliminary review and remaining
+rights and privacy checks. No external runtime or CI code was added by this
+license transition.
