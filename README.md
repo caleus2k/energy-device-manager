@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**Current candidate: 0.3.0-beta.2 · 2026-12-23 · private HACS preparation**
+**Current candidate: 0.3.0-beta.3 · 2026-12-23 · private review candidate**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
@@ -9,7 +9,8 @@ Project initiated and maintained by **Caleus2k**, with ChatGPT-assisted
 development. This candidate uses Apache-2.0; the original 0.3.0-beta.1
 test archive remains MIT. Beta.2 adds HACS metadata and original brand
 assets, updates version identifiers and adds local package tests. The
-consumer-discovery and write behavior remain unchanged.
+consumer-discovery and write behavior remained unchanged in beta.2. Beta.3
+hardens setup/unload cleanup and improves validation warnings; see CHANGELOG.md.
 
 [Deutsche Anleitung](README.de.md) · [Code provenance](PROVENANCE.md) ·
 [Third-party notices](THIRD_PARTY_NOTICES.md) · [Apache 2.0 license](LICENSE) · [Attribution](NOTICE) · [License history](LICENSING.md)
@@ -39,12 +40,14 @@ consumer-discovery and write behavior remain unchanged.
 No separate access token, telemetry, external CDN, bundled runtime libraries,
 Gotify integration or automatic power-to-energy helper creation.
 
-## HACS (planned)
+## Marketplace (planned)
 
-EDM is being prepared for HACS; the private development repository is not
-installable through HACS yet. The initial minimum Core version is 2026.11.1.
-Official validators, a release and a real HACS installation/update are
-pending. See [HACS_PREPARATION.md](HACS_PREPARATION.md).
+EDM is being prepared for the built-in Home Assistant Marketplace (Core
+2026.11 onward). The technical HACS metadata and catalog remain in use.
+The repository is private; installation via Marketplace is not available yet.
+The initial minimum Core version is 2026.11.1. Official validators, public
+release and an actual Marketplace installation/update remain pending. See
+[Marketplace preparation](HACS_PREPARATION.md) and [review](REVIEW.md).
 
 ## Installation / update
 
@@ -74,7 +77,11 @@ adds a reload hint and write guard. The maintainer confirmed successful
 update, scan, explicit automatic approval and addition with an inactive
 EDM tab, visible native dashboard entry and revised notification on
 2026-12-23. The write guard itself has only been tested with simulated failures;
-fully closed-tab and independent installation tests remain pending.
+the fully closed-tab scenario was still pending for beta.1. On beta.2,
+the maintainer reported normal startup and a successful approved addition
+after the agreed closed-client procedure and three-minute wait. The exact
+write timing was not independently logged; independent installation and a
+real write-guard failure test remain pending.
 See [TESTING.md](TESTING.md).
 The private
 energy manager API may change; its exact target source revision could not be
@@ -115,8 +122,8 @@ usage. Review GitHub billing settings before enabling CI:
 https://docs.github.com/en/billing/concepts/product-billing/github-actions.
 
 
-- `npm test`: 23 Node logic and simulated DOM tests; no npm install.
-- `python -m unittest discover -s tests -p 'test_*.py'`: 29 Python tests (19 engine, 4 adapter tests with simulated HA APIs, and 6 local packaging tests).
+- `npm test`: 25 Node logic and simulated DOM tests; no npm install.
+- `python -m unittest discover -s tests -p 'test_*.py'`: 34 Python tests (21 engine, 7 adapter tests with simulated HA APIs, and 6 local packaging tests).
 - `python -m compileall -q custom_components`: syntax check.
 - Optional browser smoke test with simulated HA data:
   `python tests/browser_smoke.py` (separately installed Playwright and

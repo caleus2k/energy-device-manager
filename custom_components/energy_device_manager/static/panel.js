@@ -36,7 +36,7 @@ const messages = {
     writeBlocked: "Schreibschutz aktiv. Ein Vorgang konnte nicht vollständig bestätigt werden. Prüfe zuerst die Energie-Einstellungen. Betroffener Sensor:",
     writeReview: "Prüfung bestätigen", writeReviewTitle: "Energie-Einstellungen geprüft?",
     writeReviewCaution: "Bestätige erst nach der Kontrolle des Energie-Dashboards. Die Automatik wird deaktiviert, alle ausstehenden Freigaben werden verworfen. Es wird kein Verbraucher hinzugefügt.",
-    mode: "Betriebsmodus", local: "Beta 0.3.0-beta.2",
+    mode: "Betriebsmodus", local: "Beta 0.3.0-beta.3",
     manual: "Manuell", notify: "Benachrichtigen", auto: "Automatisch (mit Freigabe)",
     modeHelp: "Manuell: selbst hinzufügen. Benachrichtigen: neue passende Sensoren melden. Automatisch: nur einzeln freigegebene Sensoren hinzufügen.",
     changeMode: "Modus speichern", confirmAuto: "Automatik aktivieren?",
@@ -80,7 +80,7 @@ const messages = {
     writeBlocked: "Writes paused. An operation was not fully verified. Check Energy settings first. Affected sensor:",
     writeReview: "Acknowledge review", writeReviewTitle: "Energy settings reviewed?",
     writeReviewCaution: "Confirm only after checking the Energy dashboard. Automatic mode will be disabled and all pending approvals discarded. No consumer will be added.",
-    mode: "Operating mode", local: "Beta 0.3.0-beta.2",
+    mode: "Operating mode", local: "Beta 0.3.0-beta.3",
     manual: "Manual", notify: "Notify", auto: "Automatic (approval required)",
     modeHelp: "Manual: add yourself. Notify: report new suitable sensors. Automatic: add only individually approved sensors.",
     changeMode: "Save mode", confirmAuto: "Enable automatic mode?",
@@ -131,6 +131,7 @@ button.quiet {border:none; background:none; color:var(--secondary-text-color,#52
 .notice {padding:9px 12px; border-radius:9px; margin-bottom:12px; border:1px solid var(--divider-color,#dbe4e7); background:var(--card-background-color,#fff); font-size:13px; overflow-wrap:anywhere;}
 .notice[hidden] {display:none;}
 .notice.error {border-left:4px solid var(--error-color,#b63d36);}
+.notice.warning {border-left:4px solid var(--warning-color,#a06b1c);}
 .notice.success {border-left:4px solid var(--success-color,#219653);}
 .toolbar {padding:12px; border-bottom:1px solid var(--divider-color,#e4eaed);}
 .toolbar input {flex:1 1 220px; width:100%; min-width:0; padding:10px; background:var(--primary-background-color,#f5f7f8); color:inherit; border:1px solid var(--divider-color,#dbe4e7); border-radius:9px;}
@@ -217,6 +218,10 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    // An unconfirmed dialog is not permission to act after navigation.
+    this.pending = null;
+    if (this.confirmation?.open) this.confirmation.close();
+    if (this.confirmation) this.confirmation.replaceChildren();
     clearInterval(this.timer);
     clearTimeout(this.scrollTimer);
     this.timer = null;
@@ -307,7 +312,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   async update(action, options) {
-    if (this.busy) return;
+    if (!this.isConnected || this.busy || !this._hass?.user?.is_admin) return;
     this.busy = true;
     this.render();
     try {
@@ -386,7 +391,7 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 
   async add(id) {
-    if (this.writeGuard || this.busy || !this.loaded || !this._hass?.user?.is_admin) return;
+    if (!this.isConnected || this.writeGuard || this.busy || !this.loaded || !this._hass?.user?.is_admin) return;
     this.busy = true;
     this.status = this.t.loading;
     this.statusType = "";
@@ -404,8 +409,14 @@ class EnergyDeviceManagerPanel extends HTMLElement {
           const validation = await this._hass.callWS({type:"energy/validate"});
           const issues = validation?.device_consumption?.[after.position];
           if (!Array.isArray(issues)) throw new Error("Unknown validation reply");
-          if (issues.length) this.status = this.t.validationWarning;
-        } catch { this.status = this.t.validationUnavailable; }
+          if (issues.length) {
+            this.status = this.t.validationWarning;
+            this.statusType = "warning";
+          }
+        } catch {
+          this.status = this.t.validationUnavailable;
+          this.statusType = "warning";
+        }
       }
     } catch (error) {
       // Read guard status, but never retry the write after a transport failure.
@@ -616,6 +627,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("energy-device-manager-panel-v030b2")) {
-  customElements.define("energy-device-manager-panel-v030b2", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v030b3")) {
+  customElements.define("energy-device-manager-panel-v030b3", EnergyDeviceManagerPanel);
 }

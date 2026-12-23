@@ -4,3 +4,4 @@ node_modules/
 .pytest_cache/
 .DS_Store
 *.log
+Thumbs.db

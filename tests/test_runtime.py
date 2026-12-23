@@ -135,3 +135,45 @@ class TestRecorderAdapter(unittest.IsolatedAsyncioTestCase):
                                      send_error=lambda *args: errors.append(args))
         await self.runtime.manage(self.hass, connection, {"id": 1, "action": "acknowledge_write"})
         self.assertEqual(errors[0][1], "not_allowed")
+
+    async def test_partial_subscription_failure_removes_controller(self):
+        removed = []
+        controllers = []
+        runtime = {}
+        async def load():
+            return None
+        def register_start(*args):
+            controllers.append(runtime["controller"])
+            return lambda: removed.append("start")
+        with patch.object(self.runtime, "Store", return_value=SimpleNamespace(async_load=load)), \
+                patch.object(self.runtime, "async_at_started", side_effect=register_start), \
+                patch.object(self.runtime, "async_track_time_interval", side_effect=RuntimeError("setup failed")):
+            with self.assertRaises(RuntimeError):
+                await self.runtime.start_controller(self.hass, runtime)
+        self.assertEqual(removed, ["start"])
+        self.assertTrue(controllers[0].stopped)
+        self.assertNotIn("controller", runtime)
+        self.assertNotIn("unsubscribers", runtime)
+
+    async def test_unload_removes_other_callback_even_if_one_fails(self):
+        controller = self.runtime.Controller(object(), None)
+        removed = []
+        def failing_unsubscribe():
+            raise RuntimeError("unsubscribe failed")
+        runtime = {"controller": controller,
+                   "unsubscribers": [failing_unsubscribe, lambda: removed.append("interval")]}
+        with self.assertLogs("_edm_runtime_fixture.runtime", level="ERROR"):
+            await self.runtime.stop_controller(runtime)
+        self.assertTrue(controller.stopped)
+        self.assertEqual(removed, ["interval"])
+        self.assertEqual(runtime, {})
+
+    async def test_nonadmin_cannot_send_any_supported_command(self):
+        errors = []
+        self.hass.data = {self.runtime.DOMAIN: {"controller": object()}}
+        connection = SimpleNamespace(user=SimpleNamespace(is_admin=False),
+                                     send_error=lambda *args: errors.append(args))
+        for action in ("scan", "status", "configure", "ignore", "restore",
+                       "add", "approve", "revoke", "acknowledge_write"):
+            await self.runtime.manage(self.hass, connection, {"id": 1, "action": action})
+        self.assertEqual([e[1] for e in errors], ["not_allowed"] * 9)

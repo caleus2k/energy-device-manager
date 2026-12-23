@@ -21,7 +21,8 @@ The project maintainer decides the release milestones.
 - [x] Optional carefully guarded auto-add mode with one-time explicit approvals
 - [x] Observe real HA 0.2.0 recorder filter failure; fix in 0.2.1
 - [x] Validate 0.2.1 scan, notification, manual/approved-auto write and ignore persistence on one actual HA installation
-- [ ] Independent installer and background-with-panel-closed confirmation
+- [x] Background-with-panel-closed practical scenario reported successful in beta.2
+- [ ] Independent installer
 
 ## Future – power-to-energy helper support (after initial beta)
 - [ ] Reuse existing native integration helper before creating another
@@ -33,7 +34,10 @@ The project maintainer decides the release milestones.
 - [x] Private repository created by the maintainer; local Git history prepared
 - [x] Private beta.1 candidate: persistent write guard, reload hint, regression tests
 - [x] Maintainer's live beta.1 update and approved automatic addition with inactive EDM tab; revised notice and native dashboard entry verified
-- [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), fully closed-tab and independent tester checks
+- [x] Beta.2 update, normal startup and practical closed-client automatic addition scenario
+- [x] Beta.3 local lifecycle and validation-warning hardening, 59 tests
+- [ ] Beta.3 live repeat and hosted CI
+- [ ] Complete [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), independent tester and write-guard checks
 
 ## Public release
 - [x] Maintainer chose Apache-2.0 for future releases and attribution as Caleus2k
@@ -44,5 +48,5 @@ The project maintainer decides the release milestones.
 - [x] Basic repository CI workflow prepared
 - [x] First hosted CI run successful (21 seconds)
 - [ ] Real Home Assistant integration tests and support policy
-- [x] Review current HACS requirements; beta.2 metadata, local brand and package checks
-- [ ] Verified pinned official HACS and Hassfest actions, real HACS install/update, full release and default-catalog submission
+- [x] Review current Marketplace requirements; beta.2 metadata, local brand and package checks
+- [ ] Verified pinned official HACS and Hassfest actions, real Marketplace install/update, full release and default-catalog submission

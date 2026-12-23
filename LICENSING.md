@@ -79,7 +79,7 @@ is copied or distributed. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
   repository and its historical metadata must remain private.
 - [ ] Confirm release metadata, current Home Assistant Marketplace/HACS
   catalog and validation checks, real HA and independent test results.
-- [x] Prepare distinct 0.3.0-beta.2 private Apache-2.0 candidate metadata.
+- [x] Prepare distinct 0.3.0-beta.2 and beta.3 private Apache-2.0 candidate metadata.
 - [ ] Create release archive and tag only with maintainer approval, after testing.
 
 ## Authoritative references checked 2026-12-23

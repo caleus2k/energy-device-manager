@@ -3,11 +3,11 @@
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EDM test fixture only</title></head>
 <body style="margin:0">
-<energy-device-manager-panel-v030b2></energy-device-manager-panel-v030b2>
+<energy-device-manager-panel-v030b3></energy-device-manager-panel-v030b3>
 <script type="module">
 import "../custom_components/energy_device_manager/static/panel.js";
 import {inspectSensors} from "../custom_components/energy_device_manager/static/logic.js";
-const panel = document.querySelector("energy-device-manager-panel-v030b2");
+const panel = document.querySelector("energy-device-manager-panel-v030b3");
 const a = (friendly_name,state,device_class="energy",unit="kWh",state_class="total_increasing") =>
   ({state,attributes:{friendly_name,device_class,unit_of_measurement:unit,state_class}});
 window.fixture = {

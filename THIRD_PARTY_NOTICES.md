@@ -63,3 +63,10 @@ neither Pillow nor any of its dependencies is bundled or required by EDM.
 The new metadata and packaging tests have no external dependencies.
 HACS and Hassfest are consulted/planned external CI tools, not yet enabled
 or bundled. Their exact revisions and notices remain to be verified.
+
+## Beta.3 review
+
+No new third-party components, assets or external CI references introduced
+in this candidate. The original EDM code, tests and documentation changes
+use Apache-2.0. Upstream HACS action and Hassfest are still planned
+CI-only tools; exact pinned revisions and applicable notices remain open.

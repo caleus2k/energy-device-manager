@@ -155,9 +155,52 @@ Commits, private Sichtbarkeit, Apache-2.0 und einen grünen Testlauf
   durch sechs neue lokale Python-Paketprüfungen geprüft.
 - [x] 29 Python- und 23 JavaScript-Tests lokal bestanden; Syntaxprüfung bestanden.
 - [ ] Erneuter GitHub-Testlauf des Beta.2-Commits.
-- [ ] Installation/Update von Beta.2 auf echtem HA und unabhängige Tests.
+- [x] Update von Beta.2 auf der bisherigen echten HA-Instanz; normaler HA-Start,
+  EDM funktioniert und keine EDM-Fehler im Startprotokoll laut Maintainer.
+- [x] Praxisszenario Hintergrund-Automatik: nach vereinbartem Schließen der HA-Oberfläche
+  und drei Minuten Wartezeit wurde HA erneut geöffnet; der freigegebene
+  Verbraucher war im Energie-Dashboard vorhanden und die Benachrichtigung lag vor.
+- [ ] Unabhängige Installation und realer Schreibschutz-Fehlertest.
 - [ ] HACS-/Hassfest-Validierung und Installation über HACS nach Freigabe.
 
 Die lokalen Tests sind keine offiziellen HACS-Prüfungen. Die Erkennungs-
 und Schreiblogik bleibt gegenüber Beta.1 unverändert; die versionsgebundenen
 UI- und Cache-Kennungen wurden auf Beta.2 aktualisiert.
+
+### Live-Nachtest Beta.2 – 23.12.2026
+
+Grundlage: Rückmeldung des Maintainers, kein direkter Zugriff auf die
+HA-Instanz. Derselbe bereits integrierte Einzelverbrauchszähler wurde aus
+der nativen Energieliste entfernt und für die einmalige EDM-Automatik
+freigegeben. Der vereinbarte Test sah das vollständige Schließen der
+HA-Tabs und des Browsers vor. Der Maintainer berichtete nach drei Minuten
+Wartezeit und erneutem Öffnen von HA, dass der Verbraucher wieder im
+Energie-Dashboard vorhanden und die Erfolgsmeldung verfügbar war.
+Das vereinbarte Hintergrundszenario ist damit praktisch bestanden; der
+genaue Zeitpunkt des serverseitigen Schreibens relativ zum Schließen
+der Oberfläche wurde nicht separat aufgezeichnet. Keine absichtliche
+Störung oder unklare Schreibsituation auf der produktiven Instanz erzeugt.
+
+Noch zu bestätigen: Protokoll nach dem Automatiktest (beim Start keine
+EDM-Fehler), Rückkehr in den Modus Benachrichtigen, Erhalt der Ignorierliste
+im Detail und genauer HA-Core-Stand. Unabhängiger Installations- und
+Fehlertest sowie HACS/Hassfest-Prüfungen bleiben offen. Die Integration
+selbst wurde für diesen Dokumentationsnachtrag nicht geändert.
+
+## 0.3.0-beta.3 – Abschlussprüfung im privaten Projekt, 23.12.2026
+
+- [x] 34 Python- und 25 JavaScript-Tests lokal bestanden (59 gesamt).
+- [x] Syntaxprüfung, simulierte Start-/Entladefehler, unterbrochene Scans,
+  Abbruch unbestätigter Dialoge, verweigerte Nicht-Admin-Aufrufe und
+  zusätzliche Validierungswarnungen geprüft.
+- [ ] Hosted GitHub CI für Beta.3.
+- [ ] Normaler Start, vorhandene Einträge und Ignorierliste, erneuter
+  geschlossener Client-Automatiktest für Beta.3 auf der bestehenden HA-Instanz.
+- [ ] Offizielle HACS-/Hassfest-Prüfungen und unabhängige Marketplace-Installation.
+
+Die bestehende HA-Instanz bleibt die praktische Testumgebung; wegen
+begrenzter Ressourcen wird keine zusätzliche VM eingerichtet. Der reale
+Schreibschutz-Fehlertest wird bis zu einer geeigneten isolierten Umgebung
+oder einem unabhängigen Tester zurückgestellt. Es werden keine absichtlichen
+Schreibfehler im Produktivsystem erzeugt. Die simulierten Tests ersetzen
+diese offenen Prüfungen nicht. Siehe REVIEW.md.

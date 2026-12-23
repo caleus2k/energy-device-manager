@@ -298,3 +298,19 @@ lines | SPDX license | unchanged/adapted | required notices | verification date.
   and notices still need review before adding them. No additional external CI
   code added or vendored. Existing CI discovers packaging tests without new
   dependencies. No changes to scan, classification, write or storage logic.
+
+## 0.3.0-beta.3 lifecycle and warning review (2026-12-23)
+
+- Original project edits to runtime.py, __init__.py, engine.py and panel.js;
+  simulated tests and version identifiers updated. No upstream implementation,
+  artwork, or workflow copied; no new dependencies. Existing host and browser
+  interfaces reused. Review scope and limitations are recorded in REVIEW.md.
+- Current terminology and catalog requirements consulted:
+  https://contributors.home-assistant.io/glossary/hacs/
+  https://contributors.home-assistant.io/marketplace/guides/catalog/
+- Validator repositories identified (upstream default-branch licenses shown):
+  https://github.com/hacs/action (MIT),
+  https://github.com/home-assistant/actions (Apache-2.0).
+  Immutable validator revisions and pinned checkout license/dependency notices
+  could not be fully retrieved. External validation tools remain unconfigured
+  until their exact references and notices can be reviewed.

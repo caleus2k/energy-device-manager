@@ -1,22 +1,35 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Aktueller Kandidat: 0.3.0-beta.2 – 23.12.2026 · private HACS-Vorbereitung**
+**Aktueller Kandidat: 0.3.0-beta.3 – 23.12.2026 · privater Prüfkandidat**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
 erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 
+## Neu in 0.3.0-beta.3
+
+- Teilweise eingerichtete Hintergrundprüfungen werden bei Startfehlern aufgeräumt.
+- Ohne bestätigten Dialog erfolgt nach Navigation keine neue Freigabe.
+- Hinweise oder Ausfälle der zusätzlichen HA-Validierung werden gelb statt grün angezeigt.
+- 59 lokale automatisierte Tests bestanden; der echte HA-Test von Beta.3 steht noch aus.
+
 ## Neu in 0.3.0-beta.2
 
 - HACS-Metadaten, Projektlinks, eigenes EDM-Symbol sowie sechs lokale Paketprüfungen.
 - Versionskennungen aktualisiert, keine Änderung an Erkennung oder Energie-Schreiblogik.
+- Praxistest am 23.12.2026: normaler HA-Start, EDM funktioniert. Nach der
+  vereinbarten Hintergrundprüfung mit geschlossenem HA-Client und drei Minuten
+  Wartezeit war der freigegebene Verbraucher im Energie-Dashboard vorhanden,
+  ebenso die Erfolgsmeldung. Genauer Schreibzeitpunkt nicht separat protokolliert.
 - Mindestversion zunächst konservativ auf Core 2026.11.1 gesetzt; neuere Core-Versionen sind nicht garantiert kompatibel.
 
-**HACS ist noch nicht verfügbar:** Das Repository ist privat. Offizielle
-HACS-/Hassfest-Prüfungen, eine Freigabe und ein echter HACS-Installationstest
-stehen noch aus. Details: [HACS_PREPARATION.md](HACS_PREPARATION.md).
+**EDM ist noch nicht über den Marketplace verfügbar:** Das Repository ist
+privat. Home Assistant ab 2026.11 enthält den Marketplace; die technischen
+HACS-Bezeichnungen bleiben erhalten. Offizielle HACS-/Hassfest-Prüfungen,
+eine Freigabe und ein echter Marketplace-Installationstest stehen aus.
+Details: [Marketplace-Vorbereitung](HACS_PREPARATION.md) und [Prüfbericht](REVIEW.md).
 
-## Update von 0.2.1 / 0.3.0-beta.1 oder Erstinstallation
+## Update von einer früheren EDM-Version oder Erstinstallation
 
 1. Erstelle ein vollständiges Home-Assistant-Backup.
 2. Entpacke die ZIP-Datei.
@@ -179,5 +192,5 @@ MIT-Stände bleiben unverändert; ihre ursprüngliche Lizenz ist in
 [licenses/MIT-legacy.txt](licenses/MIT-legacy.txt) erhalten. Details und
 offene Prüfungen stehen in [LICENSING.md](LICENSING.md). Es gibt keinen
 Tracking- oder Lizenzserver. Die öffentliche Freigabe folgt erst nach Prüfung. Der neue Kandidat
-0.3.0-beta.2 verwendet Apache-2.0; das frühere 0.3.0-beta.1-Archiv
+0.3.0-beta.2 und Beta.3 verwenden Apache-2.0; das frühere 0.3.0-beta.1-Archiv
 wird nicht nachträglich unter einem anderen Lizenznamen neu ausgeliefert.

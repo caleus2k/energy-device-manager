@@ -208,6 +208,8 @@ class Controller:
     async def add(self, entity_id, auto=False):
         self.require_write_unlocked()
         before, rows = await self.read()
+        if self.stopped:
+            raise SafetyError("Integration unloaded; no write sent.")
         row = self.eligible(rows, entity_id, auto)
         if auto and (self.settings["mode"] != "auto"
                      or self.settings["approved"].get(entity_id) != row.get("fingerprint")):
@@ -247,6 +249,8 @@ class Controller:
             raise SafetyError("Integration unloaded.")
         try:
             _, rows = await self.read()
+            if self.stopped:
+                return
             if self.settings["mode"] == "auto" and self.settings["write_guard"] is None:
                 for entity_id in list(self.settings["approved"]):
                     try:

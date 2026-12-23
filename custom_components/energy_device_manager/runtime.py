@@ -155,10 +155,16 @@ async def start_controller(hass, runtime):
         if not controller.stopped:
             hass.async_create_task(run_scan())
 
-    runtime["unsubscribers"] = [
-        async_at_started(hass, trigger),
-        async_track_time_interval(hass, trigger, timedelta(seconds=60)),
-    ]
+    # Record each subscription immediately so a partial setup can be undone.
+    runtime["unsubscribers"] = []
+    try:
+        runtime["unsubscribers"].append(async_at_started(hass, trigger))
+        runtime["unsubscribers"].append(
+            async_track_time_interval(hass, trigger, timedelta(seconds=60))
+        )
+    except BaseException:
+        await stop_controller(runtime)
+        raise
 
 
 async def stop_controller(runtime):
@@ -167,7 +173,11 @@ async def stop_controller(runtime):
         controller.stopped = True
     for unsubscribe in runtime.pop("unsubscribers", []):
         if callable(unsubscribe):
-            unsubscribe()
+            try:
+                unsubscribe()
+            except Exception:
+                # The stopped flag also prevents a leftover callback from scanning.
+                _LOGGER.exception("EDM could not remove a scan subscription")
     if controller:
         async with controller.lock:
             pass

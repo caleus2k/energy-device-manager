@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0-beta.3 – 2026-12-23 (private review candidate)
+
+- Clean up partially registered scan subscriptions after a setup failure;
+  mark the controller stopped and wait for an in-flight operation on unload.
+- Stop a scan after its read if the integration was unloaded, and refuse a
+  new add before journaling if unload occurred during the first read.
+- Cancel unconfirmed UI dialogs on navigation; use an amber warning instead
+  of green success when additional native validation has issues or is unavailable.
+- Version/cache identifiers updated. Discovery criteria, native partial update,
+  persistent write guard and storage schema otherwise unchanged.
+- Seven added regression tests: 34 Python and 25 Node tests passed locally
+  (59 total); no actual HA or official Marketplace validator run for beta.3 yet.
+- Updated Marketplace terminology, review record and deferred test plan.
+  No new network access, runtime dependencies, external CI tools or licenses.
+
 ## 0.3.0-beta.2 – 2026-12-23 (private HACS preparation candidate)
 
 - Added root hacs.json with conservative minimum Core 2026.11.1 and
@@ -9,7 +24,12 @@
 - Updated manifest, package, sidebar component and cache/version identifiers.
   Discovery, safety guard and Energy write logic are unchanged.
 - Added six local packaging tests to existing CI discovery (52 total tests).
-  Official HACS/Hassfest checks and live candidate testing still pending.
+  Official HACS/Hassfest checks and independent candidate testing still pending.
+- Live follow-up, 2026-12-23: maintainer reported normal HA startup, EDM
+  functioning and no EDM startup-log errors. After the agreed closed-client
+  background scenario and three-minute wait, reopening HA showed the
+  approved consumer in the native dashboard and a success notification.
+  Exact write timing was not independently recorded; see TESTING.md.
 - First Apache-2.0 numbered candidate; earlier archives and MIT grants remain
   intact. Separate private archive retained; cleaned active Git history has
   eight commits with neutral or GitHub-noreply author/committer identities

@@ -26,7 +26,7 @@ const storage = new Map();
 Object.defineProperty(globalThis,"localStorage",{value:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},configurable:true});
 await import("../custom_components/energy_device_manager/static/panel.js");
 
-const Panel = customElements.get("energy-device-manager-panel-v030b2");
+const Panel = customElements.get("energy-device-manager-panel-v030b3");
 const find = (node, fn) => fn(node)?node:node.children.map(child=>find(child,fn)).find(Boolean);
 const button = (node, label) => find(node, n=>n.tag==="button"&&n.textContent===label);
 const settle = () => new Promise(resolve=>setImmediate(resolve));
@@ -219,4 +219,54 @@ test("write guard survives refresh and acknowledgement requires explicit confirm
     assert.equal(data.writes.length,0);
     assert.ok(button(panel.root,"Hinzufügen"));
   } finally {panel.disconnectedCallback();}
+});
+
+test("navigation cancels unconfirmed addition and approval dialogs", async()=>{
+  const {panel,data}=fixture();
+  try {
+    await settle();
+    button(panel.root,"Hinzufügen").click();
+    assert.equal(panel.confirmation.open,true);
+    panel.isConnected=false;
+    panel.disconnectedCallback();
+    assert.equal(panel.confirmation.open,false);
+    assert.equal(panel.pending,null);
+    assert.deepEqual(panel.confirmation.children,[]);
+    assert.equal(data.writes.length,0);
+    panel.isConnected=true;
+    panel.connectedCallback();
+    await settle();
+    data.mode="auto";
+    await panel.refresh();
+    button(panel.root,"Automatik freigeben").click();
+    assert.equal(panel.confirmation.open,true);
+    panel.isConnected=false;
+    panel.disconnectedCallback();
+    assert.equal(panel.confirmation.open,false);
+    assert.deepEqual(data.approved,[]);
+  } finally {panel.disconnectedCallback();}
+});
+
+test("native validation issues and unavailable validation use a warning, not green success", async()=>{
+  for (const fail of [false,true]) {
+    const {panel,data}=fixture();
+    try {
+      await settle();
+      const original=panel._hass.callWS.bind(panel._hass);
+      panel._hass.callWS=async msg=>{
+        if(msg.type==="energy/validate") {
+          if(fail) throw Error("simulated validation failure");
+          return {device_consumption:[["simulated issue"]]};
+        }
+        return original(msg);
+      };
+      button(panel.root,"Hinzufügen").click();
+      button(panel.confirmation,"Einzelverbraucher hinzufügen").click();
+      await settle();
+      assert.equal(data.writes.length,1);
+      assert.equal(panel.rows[0].status,"added");
+      assert.equal(panel.statusType,"warning");
+      assert.equal(panel.status,fail?panel.t.validationUnavailable:panel.t.validationWarning);
+    } finally {panel.disconnectedCallback();}
+  }
 });

@@ -256,6 +256,33 @@ class TestEngine(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.bridge.writes, [])
         self.assertEqual(self.c.snapshot()["approved"], [])
 
+    async def test_unload_during_scan_read_does_not_notify_or_write(self):
+        await self.c.command("configure", mode="auto")
+        await self.c.command("approve", "sensor.washer")
+        read = self.bridge.read
+        async def stop_during_read():
+            result = await read()
+            self.c.stopped = True
+            return result
+        self.bridge.read = stop_during_read
+        await self.c.command("scan")
+        self.assertEqual(self.bridge.notices, [])
+        self.assertEqual(self.bridge.writes, [])
+        self.assertIsNone(self.c.settings["write_guard"])
+        self.assertEqual(self.c.snapshot()["approved"], ["sensor.washer"])
+
+    async def test_unload_during_initial_add_read_does_not_journal_or_write(self):
+        read = self.bridge.read
+        async def stop_during_read():
+            result = await read()
+            self.c.stopped = True
+            return result
+        self.bridge.read = stop_during_read
+        with self.assertRaises(SafetyError):
+            await self.c.command("add", "sensor.washer")
+        self.assertIsNone(self.bridge.saved)
+        self.assertEqual(self.bridge.writes, [])
+
     def test_bad_store_fails_closed(self):
         with self.assertRaises(SafetyError):
             initial_settings({"mode": "auto"})

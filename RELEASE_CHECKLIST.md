@@ -3,7 +3,7 @@
 Project repository: https://github.com/caleus2k/energy-device-manager
 Owner/maintainer handle provided by the project initiator: @Caleus2k.
 Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public release.
-2026-12-23: 0.3.0-beta.1 private candidate tested by maintainer; see TESTING.md.
+2026-12-23: private beta.1 and beta.2 candidates tested by maintainer; see TESTING.md.
 
 ## Verified baseline
 
@@ -26,7 +26,8 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   a failed background write must not lead to an unnoticed later automatic
   enrollment. Preserve single-use approval and duplicate protection.
 - [x] Add a clear reload hint to automatic success notices and regression test it.
-- [ ] Review frontend permissions, lifecycle/unload and UI error states.
+- [x] Targeted source review and simulated non-admin, startup/unload and UI error tests; see REVIEW.md.
+- [ ] Beta.3 repeat live test and green hosted CI.
 - [ ] Confirm compatibility with the actual supported HA Core release;
   the energy manager is an internal API and can change. Document minimum
   version and any known incompatible versions.
@@ -34,7 +35,7 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   compare-and-swap is presently verified; do not promise race-free writes.
 - [ ] Confirm stable identity, multiple-meter cases and physical overlap
   limitations. Detection cannot establish actual energy direction/topology.
-- [x] Prepare basic CI for all existing 46 HA-independent tests and syntax checks.
+- [x] Prepare basic CI for all 59 HA-independent tests (existing runner automatically discovers them) and syntax checks.
 - [x] First hosted run passed (EDM tests #1, 21 seconds, commit 09705a4, maintainer screenshot).
 - [ ] Add real HA integration tests.
 - [x] Maintainer chose Apache-2.0 for future versions and public handle Caleus2k only; NOTICE and full historical MIT license retained.
@@ -44,19 +45,24 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   dependency notices at the pinned checkout revision (see THIRD_PARTY_NOTICES.md).
 - [x] Prepare manifest documentation/issue links, maintainer handle,
   HACS metadata, README, original icon and numbered candidate release notes.
-- [ ] Confirm GitHub topics and Issues, add pinned/reviewed official validators,
-  test actual HACS custom repository installation and updates; see HACS_PREPARATION.md.
+- [x] GitHub topics configured by maintainer.
+- [ ] Confirm Issues, add pinned/reviewed official validators, test actual
+  Marketplace custom repository installation and updates; see HACS_PREPARATION.md.
 - [x] Retest opt-in and explicit single approval on existing HA: successful
   automatic addition with inactive EDM tab, native dashboard entry and reload hint.
-- [ ] Confirm fully closed-tab operation and test write guard on separate real
-  HA test instance; invite independent testers.
+- [x] Beta.2 practical closed-client background scenario passed per maintainer:
+  after reopening HA following three minutes, approved consumer and notice visible.
+- [ ] Independently verify precise background-write timing if needed; confirm
+  post-test logs, restored Notify mode and ignore list.
+- [ ] Isolated real HA write-guard failure test and independent testers. No additional VM locally due to host capacity; deliberately failing a production write is out of scope.
 - [x] Verify eight clean Git commit identities and history object scan in the
   isolated copy; maintainer confirmed the new repository is private and CI passed.
 - [ ] Verify public profile, repository metadata, workflow logs, tags/branches,
   file content and artifacts for unintended personal data; the old archive must
   always remain private.
-- [x] Prepare 0.3.0-beta.2 version metadata under Apache-2.0; original MIT beta.1 unchanged.
-- [ ] Verify the complete candidate on HA, prepare release artifact and matching tag.
+- [x] Prepare 0.3.0-beta.2 and beta.3 version metadata under Apache-2.0; original MIT beta.1 unchanged.
+- [x] Beta.2 update/startup and background addition scenario on existing HA.
+- [ ] Independent installation, real write-guard test, release artifact and matching tag.
 - [ ] Explicit approval from the maintainer to change repository visibility.
 - [ ] Marketplace submission only after the required checks and a suitable full
   release, with the public catalog process checked against current documentation.
@@ -65,7 +71,13 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
 
 This is a preliminary source review and packaging checkpoint, not a completed
 security or licensing certification. See TESTING.md for what was actually
-observed. The candidate passed 46 simulated tests and the maintainer's live
-automatic-addition scenario; it is not a completed public beta. No deliberate
-failure was provoked on production HA. The fully closed-tab scenario and real
-write-guard failure test remain open.
+observed. Beta.2 passed 52 local automated tests and the maintainer's live
+automatic-addition scenario after the agreed closed-client procedure; it is not
+a completed public beta. No deliberate failure was provoked on production HA.
+Precise write timing was not independently logged. The real write-guard failure
+and independent installation tests remain open.
+
+Beta.3 review: 59 simulated/local tests passed; the executable changes have
+not yet been verified in live Home Assistant. The active remote is not
+accessible to the reviewing assistant. See REVIEW.md for the precise review
+scope and remaining checks. Retain private visibility until separately approved.
