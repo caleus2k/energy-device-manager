@@ -270,3 +270,31 @@ attribution.
 Suggested ledger columns for the first future import:
 downstream path and lines | upstream author | exact commit URL | upstream
 lines | SPDX license | unchanged/adapted | required notices | verification date.
+
+## 0.3.0-beta.2 HACS metadata and branding (2026-12-23)
+
+- Original project additions: root hacs.json, manifest project links/code
+  owner/version, six local packaging unit tests in tests/test_packaging.py,
+  HACS_PREPARATION.md and documentation updates. Version/cache and
+  custom-element names coordinated between Python, JavaScript and tests.
+- Brand icons in custom_components/energy_device_manager/brand/: original
+  abstract ascending energy-meter bars and readout on a dark teal rounded
+  square, created with raster drawing in Pillow 13.0.0, used as an authoring
+  tool only. No third-party images, fonts, icons, logos or upstream paths
+  incorporated, no new runtime/CI dependency, and no implication of official
+  Home Assistant branding. These project assets are distributed under the
+  project Apache-2.0 license.
+- Consulted HACS documentation for interface requirements only:
+  https://hacs.xyz/docs/publish/start/,
+  https://hacs.xyz/docs/publish/integration/,
+  https://hacs.xyz/docs/publish/include/,
+  https://hacs.xyz/docs/publish/action/,
+  https://hacs.xyz/docs/faq/private_repositories/.
+- Consulted HA manifest and local brand assets documentation:
+  https://contributors.home-assistant.io/core/integrations/manifest/,
+  https://contributors.home-assistant.io/core/integrations/brands/,
+  https://contributors.home-assistant.io/core/integrations/file-structure/.
+- Official HACS and Hassfest action references identified; exact revisions
+  and notices still need review before adding them. No additional external CI
+  code added or vendored. Existing CI discovers packaging tests without new
+  dependencies. No changes to scan, classification, write or storage logic.

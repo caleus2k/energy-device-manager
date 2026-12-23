@@ -1,12 +1,22 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Getesteter Stand: 0.3.0-beta.1 – 23.12.2026 · private Vorbereitung der nächsten Version**
+**Aktueller Kandidat: 0.3.0-beta.2 – 23.12.2026 · private HACS-Vorbereitung**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
 erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
 
-## Update von 0.2.1 oder Erstinstallation
+## Neu in 0.3.0-beta.2
+
+- HACS-Metadaten, Projektlinks, eigenes EDM-Symbol sowie sechs lokale Paketprüfungen.
+- Versionskennungen aktualisiert, keine Änderung an Erkennung oder Energie-Schreiblogik.
+- Mindestversion zunächst konservativ auf Core 2026.11.1 gesetzt; neuere Core-Versionen sind nicht garantiert kompatibel.
+
+**HACS ist noch nicht verfügbar:** Das Repository ist privat. Offizielle
+HACS-/Hassfest-Prüfungen, eine Freigabe und ein echter HACS-Installationstest
+stehen noch aus. Details: [HACS_PREPARATION.md](HACS_PREPARATION.md).
+
+## Update von 0.2.1 / 0.3.0-beta.1 oder Erstinstallation
 
 1. Erstelle ein vollständiges Home-Assistant-Backup.
 2. Entpacke die ZIP-Datei.
@@ -168,6 +178,6 @@ Veröffentlichungen wurde die anerkannte [Apache-2.0-Lizenz](LICENSE) gewählt.
 MIT-Stände bleiben unverändert; ihre ursprüngliche Lizenz ist in
 [licenses/MIT-legacy.txt](licenses/MIT-legacy.txt) erhalten. Details und
 offene Prüfungen stehen in [LICENSING.md](LICENSING.md). Es gibt keinen
-Tracking- oder Lizenzserver. Die öffentliche Freigabe und ein neuer
-Installationsstand folgen erst nach Prüfung; 0.3.0-beta.1 wird nicht
-nachträglich unter einem anderen Lizenznamen neu ausgeliefert.
+Tracking- oder Lizenzserver. Die öffentliche Freigabe folgt erst nach Prüfung. Der neue Kandidat
+0.3.0-beta.2 verwendet Apache-2.0; das frühere 0.3.0-beta.1-Archiv
+wird nicht nachträglich unter einem anderen Lizenznamen neu ausgeliefert.

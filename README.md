@@ -1,14 +1,15 @@
 # Energy Device Manager (EDM)
 
-**Tested baseline: 0.3.0-beta.1 · 2026-12-23 · private staging for the next release**
+**Current candidate: 0.3.0-beta.2 · 2026-12-23 · private HACS preparation**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
 
 Project initiated and maintained by **Caleus2k**, with ChatGPT-assisted
-development. Future releases use Apache-2.0; the original 0.3.0-beta.1
-test archive remains MIT. No change to its tested functional code is
-being released by this repository-only preparation.
+development. This candidate uses Apache-2.0; the original 0.3.0-beta.1
+test archive remains MIT. Beta.2 adds HACS metadata and original brand
+assets, updates version identifiers and adds local package tests. The
+consumer-discovery and write behavior remain unchanged.
 
 [Deutsche Anleitung](README.de.md) · [Code provenance](PROVENANCE.md) ·
 [Third-party notices](THIRD_PARTY_NOTICES.md) · [Apache 2.0 license](LICENSE) · [Attribution](NOTICE) · [License history](LICENSING.md)
@@ -37,6 +38,13 @@ being released by this repository-only preparation.
 
 No separate access token, telemetry, external CDN, bundled runtime libraries,
 Gotify integration or automatic power-to-energy helper creation.
+
+## HACS (planned)
+
+EDM is being prepared for HACS; the private development repository is not
+installable through HACS yet. The initial minimum Core version is 2026.11.1.
+Official validators, a release and a real HACS installation/update are
+pending. See [HACS_PREPARATION.md](HACS_PREPARATION.md).
 
 ## Installation / update
 
@@ -108,16 +116,14 @@ https://docs.github.com/en/billing/concepts/product-billing/github-actions.
 
 
 - `npm test`: 23 Node logic and simulated DOM tests; no npm install.
-- `python -m unittest discover -s tests -p 'test_*.py'`: 23 Python tests (19 engine and 4 adapter tests with simulated HA APIs).
+- `python -m unittest discover -s tests -p 'test_*.py'`: 29 Python tests (19 engine, 4 adapter tests with simulated HA APIs, and 6 local packaging tests).
 - `python -m compileall -q custom_components`: syntax check.
 - Optional browser smoke test with simulated HA data:
   `python tests/browser_smoke.py` (separately installed Playwright and
   Chromium required). The candidate smoke test was attempted, but Chromium
   could not launch because its binary was unavailable; no browser test passed.
-- Independent installations, a complete compatibility matrix, and concurrency
-  testing remain pending. The manifest's temporary documentation URL points to the official
-  Energy documentation. Replace with EDM project docs and confirm maintainer
-  identity and licensing before publication.
+- Independent installations, a complete compatibility matrix, concurrency
+  testing, official HACS/Hassfest validation and final rights review remain pending.
 
 Independent project; not an official Home Assistant product. No intentionally
 copied upstream source. See PROVENANCE.md for references and future source

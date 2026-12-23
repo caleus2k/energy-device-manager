@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0-beta.2 – 2026-12-23 (private HACS preparation candidate)
+
+- Added root hacs.json with conservative minimum Core 2026.11.1 and
+  release-only HACS downloads; HACS cannot install private repositories.
+- Added project documentation/issue links and Caleus2k code ownership to
+  manifest; original 256/512-pixel EDM brand icons.
+- Updated manifest, package, sidebar component and cache/version identifiers.
+  Discovery, safety guard and Energy write logic are unchanged.
+- Added six local packaging tests to existing CI discovery (52 total tests).
+  Official HACS/Hassfest checks and live candidate testing still pending.
+- First Apache-2.0 numbered candidate; earlier archives and MIT grants remain
+  intact. Separate private archive retained; cleaned active Git history has
+  eight commits with neutral or GitHub-noreply author/committer identities
+  and the maintainer confirmed the new private CI run passed.
+- See HACS_PREPARATION.md, LICENSING.md and TESTING.md.
+
 ## Repository licensing and attribution – 2026-12-23
 
 - Project initiator chose Apache License 2.0 (OSI-approved) for future project

@@ -53,3 +53,13 @@ credits project initiator and maintainer Caleus2k and ChatGPT assistance.
 See LICENSING.md in the repository for the preliminary review and remaining
 rights and privacy checks. No external runtime or CI code was added by this
 license transition.
+
+## Beta.2 branding and packaging
+
+The new PNG icons are original project artwork generated with raster drawing,
+not derived from Home Assistant's branding or third-party artwork. Pillow
+13.0.0 was used solely as an authoring tool in the preparation workspace;
+neither Pillow nor any of its dependencies is bundled or required by EDM.
+The new metadata and packaging tests have no external dependencies.
+HACS and Hassfest are consulted/planned external CI tools, not yet enabled
+or bundled. Their exact revisions and notices remain to be verified.

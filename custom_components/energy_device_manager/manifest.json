@@ -1,7 +1,9 @@
 {
   "domain": "energy_device_manager",
   "name": "Energy Device Manager",
-  "codeowners": [],
+  "codeowners": [
+    "@caleus2k"
+  ],
   "config_flow": true,
   "dependencies": [
     "energy",
@@ -12,10 +14,11 @@
     "persistent_notification",
     "websocket_api"
   ],
-  "documentation": "https://www.home-assistant.io/docs/energy/",
+  "documentation": "https://github.com/caleus2k/energy-device-manager#readme",
   "integration_type": "service",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/caleus2k/energy-device-manager/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.3.0-beta.1"
+  "version": "0.3.0-beta.2"
 }

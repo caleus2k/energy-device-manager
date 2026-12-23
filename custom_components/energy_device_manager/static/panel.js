@@ -36,7 +36,7 @@ const messages = {
     writeBlocked: "Schreibschutz aktiv. Ein Vorgang konnte nicht vollständig bestätigt werden. Prüfe zuerst die Energie-Einstellungen. Betroffener Sensor:",
     writeReview: "Prüfung bestätigen", writeReviewTitle: "Energie-Einstellungen geprüft?",
     writeReviewCaution: "Bestätige erst nach der Kontrolle des Energie-Dashboards. Die Automatik wird deaktiviert, alle ausstehenden Freigaben werden verworfen. Es wird kein Verbraucher hinzugefügt.",
-    mode: "Betriebsmodus", local: "Beta 0.3.0-beta.1",
+    mode: "Betriebsmodus", local: "Beta 0.3.0-beta.2",
     manual: "Manuell", notify: "Benachrichtigen", auto: "Automatisch (mit Freigabe)",
     modeHelp: "Manuell: selbst hinzufügen. Benachrichtigen: neue passende Sensoren melden. Automatisch: nur einzeln freigegebene Sensoren hinzufügen.",
     changeMode: "Modus speichern", confirmAuto: "Automatik aktivieren?",
@@ -80,7 +80,7 @@ const messages = {
     writeBlocked: "Writes paused. An operation was not fully verified. Check Energy settings first. Affected sensor:",
     writeReview: "Acknowledge review", writeReviewTitle: "Energy settings reviewed?",
     writeReviewCaution: "Confirm only after checking the Energy dashboard. Automatic mode will be disabled and all pending approvals discarded. No consumer will be added.",
-    mode: "Operating mode", local: "Beta 0.3.0-beta.1",
+    mode: "Operating mode", local: "Beta 0.3.0-beta.2",
     manual: "Manual", notify: "Notify", auto: "Automatic (approval required)",
     modeHelp: "Manual: add yourself. Notify: report new suitable sensors. Automatic: add only individually approved sensors.",
     changeMode: "Save mode", confirmAuto: "Enable automatic mode?",
@@ -616,6 +616,6 @@ class EnergyDeviceManagerPanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("energy-device-manager-panel-v030b1")) {
-  customElements.define("energy-device-manager-panel-v030b1", EnergyDeviceManagerPanel);
+if (!customElements.get("energy-device-manager-panel-v030b2")) {
+  customElements.define("energy-device-manager-panel-v030b2", EnergyDeviceManagerPanel);
 }

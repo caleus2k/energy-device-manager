@@ -71,15 +71,16 @@ is copied or distributed. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
 - [x] Review manifest, package dependency declaration, imports and direct network-call indicators.
 - [ ] Confirm rights for all contributions; identify any outside code not yet disclosed.
 - [ ] Verify checkout LICENSE and dependency notices at the exact pinned revision.
-- [ ] Inspect **all** Git commit author and committer fields and emails, branches,
-  tags, workflow logs, repository metadata and public profile for real-name or
-  personal information exposure. The first five reconstructed commits use a
-  neutral archive identity; the later user commits have not been independently
-  checked in this workspace. Changing future Git identity does not sanitize
-  previous commits. Keep repository private until checked.
+- [x] Separate private archive and cleaned active history; maintainer confirmed
+  eight local commits and all-object scan with no old personal email address,
+  neutral first five identities, noreply latest three and successful CI.
+- [ ] Independently verify repository branches/tags, workflow logs, metadata,
+  file content, profile and other artifacts for personal information. The old
+  repository and its historical metadata must remain private.
 - [ ] Confirm release metadata, current Home Assistant Marketplace/HACS
   catalog and validation checks, real HA and independent test results.
-- [ ] Create new numbered release archive and tag only with maintainer approval.
+- [x] Prepare distinct 0.3.0-beta.2 private Apache-2.0 candidate metadata.
+- [ ] Create release archive and tag only with maintainer approval, after testing.
 
 ## Authoritative references checked 2026-12-23
 

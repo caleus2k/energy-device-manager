@@ -38,9 +38,11 @@ The project maintainer decides the release milestones.
 ## Public release
 - [x] Maintainer chose Apache-2.0 for future releases and attribution as Caleus2k
 - [ ] Complete rights and Git identity/privacy review; preserve MIT history
-- [ ] Create public repository and own HTTPS docs/issue tracker URLs
+- [x] Prepare own HTTPS docs/issue tracker links and a clean private repository
+- [ ] Explicit approval for visibility change
 - [ ] License audit and source attribution review (including AI-assisted code)
 - [x] Basic repository CI workflow prepared
 - [x] First hosted CI run successful (21 seconds)
 - [ ] Real Home Assistant integration tests and support policy
-- [ ] Verify current HACS / Home Assistant Marketplace requirements, then submit
+- [x] Review current HACS requirements; beta.2 metadata, local brand and package checks
+- [ ] Verified pinned official HACS and Hassfest actions, real HACS install/update, full release and default-catalog submission

@@ -42,14 +42,21 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   code, standard license templates and external CI actions. Confirm maintainer
   attribution and rights before a public distribution. Verify license and
   dependency notices at the pinned checkout revision (see THIRD_PARTY_NOTICES.md).
-- [ ] Update manifest documentation and issue-tracker links, maintainer handle,
-  HACS/Marketplace metadata, README, badge/icon and release notes.
+- [x] Prepare manifest documentation/issue links, maintainer handle,
+  HACS metadata, README, original icon and numbered candidate release notes.
+- [ ] Confirm GitHub topics and Issues, add pinned/reviewed official validators,
+  test actual HACS custom repository installation and updates; see HACS_PREPARATION.md.
 - [x] Retest opt-in and explicit single approval on existing HA: successful
   automatic addition with inactive EDM tab, native dashboard entry and reload hint.
 - [ ] Confirm fully closed-tab operation and test write guard on separate real
   HA test instance; invite independent testers.
-- [ ] Verify all Git author/committer names, emails, profile information, history and artifacts for unintended personal data; maintain private source history until reviewed.
-- [ ] Create a new numbered installable version for the Apache-2.0 release; do not silently replace the MIT beta.1 archive.
+- [x] Verify eight clean Git commit identities and history object scan in the
+  isolated copy; maintainer confirmed the new repository is private and CI passed.
+- [ ] Verify public profile, repository metadata, workflow logs, tags/branches,
+  file content and artifacts for unintended personal data; the old archive must
+  always remain private.
+- [x] Prepare 0.3.0-beta.2 version metadata under Apache-2.0; original MIT beta.1 unchanged.
+- [ ] Verify the complete candidate on HA, prepare release artifact and matching tag.
 - [ ] Explicit approval from the maintainer to change repository visibility.
 - [ ] Marketplace submission only after the required checks and a suitable full
   release, with the public catalog process checked against current documentation.

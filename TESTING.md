@@ -143,4 +143,21 @@ Nur Repository-Wartung; keine Änderung am getesteten Integrationscode.
 Keine Änderung an der Programmlogik; neue SPDX-Kennzeichnung, Dokumentation,
 Lizenzdateien und NOTICE. Der bisherige installierte Beta.1-Stand bleibt
 unverändert. Python-Syntax und alle 46 Regressionstests erneut lokal geprüft.
-Der nächste GitHub-Testlauf nach dem Lizenz-Commit steht noch aus.
+Der GitHub-Testlauf nach dem Lizenz-Commit war laut Maintainer erfolgreich.
+Nach der separaten Historienbereinigung hat der Maintainer erneut acht
+Commits, private Sichtbarkeit, Apache-2.0 und einen grünen Testlauf
+(Commit 490e4a9) im neuen aktiven Repository bestätigt.
+
+## 0.3.0-beta.2 – HACS-Vorbereitung, 23.12.2026
+
+- [x] Manifest mit Projektlinks, Mindestversion in hacs.json, beide eigenen
+  PNG-Symbole, Versionskonsistenz, Lizenz/NOTICE und Komponentenstruktur
+  durch sechs neue lokale Python-Paketprüfungen geprüft.
+- [x] 29 Python- und 23 JavaScript-Tests lokal bestanden; Syntaxprüfung bestanden.
+- [ ] Erneuter GitHub-Testlauf des Beta.2-Commits.
+- [ ] Installation/Update von Beta.2 auf echtem HA und unabhängige Tests.
+- [ ] HACS-/Hassfest-Validierung und Installation über HACS nach Freigabe.
+
+Die lokalen Tests sind keine offiziellen HACS-Prüfungen. Die Erkennungs-
+und Schreiblogik bleibt gegenüber Beta.1 unverändert; die versionsgebundenen
+UI- und Cache-Kennungen wurden auf Beta.2 aktualisiert.

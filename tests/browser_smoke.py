@@ -56,7 +56,7 @@ try:
         page.get_by_label("Sensorstatus auswählen").select_option("all")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.evaluate("""() => {
-            const panel=document.querySelector('energy-device-manager-panel-v030b1');
+            const panel=document.querySelector('energy-device-manager-panel-v030b2');
             const root=panel.shadowRoot;
             const scroll=root.querySelector('.scroll-region');
             const header=root.querySelector('header');
@@ -65,14 +65,14 @@ try:
                 scroll.scrollWidth <= scroll.clientWidth+1;
         }""")
         page.evaluate("""() => {
-            const panel=document.querySelector('energy-device-manager-panel-v030b1');
+            const panel=document.querySelector('energy-device-manager-panel-v030b2');
             window.originalScroll=panel.shadowRoot.querySelector('.scroll-region');
             window.originalInput=panel.shadowRoot.querySelector('input');
         }""")
         page.get_by_role("button",name="Aktualisieren",exact=True).click()
         expect(page.get_by_text("Daten aktuell", exact=False)).to_be_visible()
         assert page.evaluate("""() => {
-            const root=document.querySelector('energy-device-manager-panel-v030b1').shadowRoot;
+            const root=document.querySelector('energy-device-manager-panel-v030b2').shadowRoot;
             return root.querySelector('.scroll-region')===window.originalScroll &&
               root.querySelector('input')===window.originalInput;
         }""")
