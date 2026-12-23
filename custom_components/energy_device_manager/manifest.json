@@ -1,6 +1,7 @@
 {
   "domain": "energy_device_manager",
   "name": "Energy Device Manager",
+  "categories": ["energy.meters_monitoring"],
   "codeowners": [
     "@caleus2k"
   ],
