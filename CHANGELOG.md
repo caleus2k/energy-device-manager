@@ -1,5 +1,12 @@
 # Changelog
 
+## Public beta preparation – 2026-12-23
+
+- Maintainer approved the public active repository after reviewing the public profile and local Git history. The historical archive must remain private.
+- The initial HACS run was blocked by private visibility; after publication the topics check failed. The maintainer added topics and the valid manifest category `energy.meters_monitoring`, and reported both HACS and Hassfest passing with no ignored checks.
+- Prepared public pre-release documentation for 0.3.0-beta.3. No discovery, Energy write, storage or dependency changes.
+- Marketplace custom-repository installation/update, independent integration tests, isolated real write-guard failure test and catalog inclusion remain pending.
+
 ## Repository maintenance – Marketplace validators (2026-12-23)
 
 - Maintainer confirmed green hosted beta.3 regression CI and successful practical HA tests. See TESTING.md.

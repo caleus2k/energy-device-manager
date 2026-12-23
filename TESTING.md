@@ -216,9 +216,10 @@ diese offenen Prüfungen nicht. Siehe REVIEW.md.
   verwendeten Commit sowie dortiges Abhängigkeitslizenzverzeichnis geprüft.
 - [x] Separater manuell startbarer Workflow erstellt. YAML-Struktur,
   Leserechte, feste Action-Referenzen und fehlende Ausnahmeliste geprüft.
-- [ ] Erster echter GitHub-Lauf der beiden Validatoren auf main.
-- [ ] Bei Bedarf erneute valide Prüfung im öffentlichen Repository.
-- [ ] Ergebnisse, Commit und Links zu vollständigen erfolgreichen Läufen dokumentieren.
+- [x] Echter GitHub-Lauf auf main im privaten Repository: Hassfest bestanden; HACS wegen privater Sichtbarkeit abgebrochen.
+- [x] Erneute Prüfungen nach öffentlicher Freigabe: HACS zunächst wegen fehlender Topics fehlgeschlagen; Manifest-Kategorie zunächst Warnung, nach Ergänzung beseitigt.
+- [x] Maintainer meldet am 23.12.2026 beide Prüfungen grün, nachdem die Topics einzeln gespeichert und die Kategorie ergänzt wurden. Kein direkter Zugriff auf den abschließenden Lauf durch den prüfenden Assistenten.
+- [ ] Commit und Link zum abschließenden erfolgreichen Lauf ergänzen; öffentlicher Pre-Release und tatsächliche Marketplace-Installation/-Update prüfen.
 
 Die Validatoren greifen auf ihre jeweils vorgesehene Repository-Quelle
 im GitHub-Runner zu, nicht auf Home Assistant. Sie verwenden veränderliche

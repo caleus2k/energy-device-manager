@@ -43,11 +43,12 @@ The project maintainer decides the release milestones.
 - [x] Maintainer chose Apache-2.0 for future releases and attribution as Caleus2k
 - [ ] Complete rights and Git identity/privacy review; preserve MIT history
 - [x] Prepare own HTTPS docs/issue tracker links and a clean private repository
-- [ ] Explicit approval for visibility change
+- [x] Explicit approval and public visibility confirmed by maintainer
 - [ ] License audit and source attribution review (including AI-assisted code)
 - [x] Basic repository CI workflow prepared
 - [x] First hosted CI run successful (21 seconds)
 - [ ] Real Home Assistant integration tests and support policy
 - [x] Review current Marketplace requirements; beta.2 metadata, local brand and package checks
 - [x] Official HACS/Hassfest wrapper revisions and main licenses reviewed; manual validation workflow prepared
-- [ ] Successful official validator runs, real Marketplace install/update, full release and default-catalog submission
+- [x] Both official validator runs passed per maintainer after metadata fixes
+- [ ] Public numbered pre-release, real Marketplace install/update, suitable full release and default-catalog submission

@@ -1,11 +1,12 @@
-# Marketplace preparation — private EDM 0.3.0-beta.3
+# Marketplace preparation — public EDM 0.3.0-beta.3
 2026-12-23 · maintainer: Caleus2k
 
 Starting with Home Assistant 2026.11, the Marketplace replaces standalone
 HACS. The technical names `hacs.json`, `hacs/action` and `hacs/default` remain
 in use. The filename of this document is retained for existing links.
-Keep the active repository private until Caleus2k explicitly approves
-publication. The separate historical archive must never be published.
+Caleus2k approved public visibility on 2026-12-23 and reported that the
+active repository was made public. The separate historical archive must
+never be published.
 
 | Requirement | Status |
 | --- | --- |
@@ -13,20 +14,20 @@ publication. The separate historical archive must never be published.
 | Root hacs.json | Present, minimum Core 2026.11.1 |
 | Own brand icons | Present in component brand/ |
 | README, Apache-2.0, historical MIT notices | Present |
-| Description and topics | Reported configured |
-| Issues enabled | Verify on GitHub |
+| Description and topics | Configured by maintainer; HACS passed |
+| Issues enabled | HACS check passed per maintainer report |
 | Local regression and package checks | 59 tests passed for beta.3 |
 | GitHub automated regression | Beta.3 passing run reported |
-| Official HACS action, no ignored checks | Manual workflow prepared; run pending |
-| Official Hassfest | Manual workflow prepared; run pending |
-| Marketplace custom repository install/update | Pending public approval and release |
+| Official HACS action, no ignored checks | Passed per maintainer report |
+| Official Hassfest | Passed per maintainer report |
+| Marketplace custom repository install/update | Pending public pre-release and live test |
 | Default catalog listing | Not submitted |
 
 Known production baseline is Core 2026.11.1; that minimum is not a guarantee
 for later Core versions, which can change internal Energy APIs. Only
 numbered releases should be offered, not an unfinished default branch.
 
-## Private phase
+## Completed private preparation (historical checklist)
 1. Upload the candidate files into the cleaned active project, keep the old
    archive unchanged, and check the regression workflow.
 2. Check repository description/topics/Issues, the public profile and
@@ -60,9 +61,11 @@ updates before repinning; consider Dependabot for GitHub Actions after public
 release. Check the existing zero-dollar budget, do not increase it.
 
 ## Public beta and catalog phase
-Obtain explicit maintainer approval before making the cleaned repository
-public. A public custom repository can be added via Marketplace even before
-catalog inclusion; test install/update with independent volunteers. Before
+The maintainer approved public visibility, and both validators now pass per
+the maintainer. Publish the exact validated numbered beta as a GitHub
+pre-release, not as a stable release. A public custom repository can be
+added via Marketplace before catalog inclusion; enable pre-releases to test
+beta versions. Test install/update with independent volunteers. Before
 requesting catalog inclusion, both official validators must pass (HACS
 without ignored checks); then publish a suitable full GitHub release, not
 just a tag. Follow the catalog maintainer's current instructions and
@@ -70,7 +73,7 @@ submit the owner PR to the alphabetized integration list in hacs/default.
 A beta pre-release is not assumed to satisfy the full-release requirement.
 Catalog review may take months. No listing or release has been promised.
 
-Future direct install link (only after the project is public and installable):
+Direct custom repository link (test after the pre-release is published):
 https://my.home-assistant.io/redirect/marketplace_repository/?owner=caleus2k&repository=energy-device-manager&category=integration
 
 ## References reviewed 2026-12-23

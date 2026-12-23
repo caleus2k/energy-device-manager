@@ -1,9 +1,10 @@
-# Private staging: beta release checklist
+# Public beta release checklist
 
 Project repository: https://github.com/caleus2k/energy-device-manager
 Owner/maintainer handle provided by the project initiator: @Caleus2k.
 Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public release.
 2026-12-23: private beta.1, beta.2 and beta.3 candidates tested by maintainer; see TESTING.md.
+Active repository publicly visible and both validators green per maintainer. Public pre-release and installation test pending.
 
 ## Verified baseline
 
@@ -48,8 +49,8 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   HACS metadata, README, original icon and numbered candidate release notes.
 - [x] GitHub topics configured by maintainer.
 - [x] Pinned validator definitions and primary licenses checked; manual-only workflow prepared.
-- [ ] Confirm Issues, verify both validator results, test actual Marketplace
-  custom repository installation and updates; see HACS_PREPARATION.md.
+- [x] Both validator results reported passing, without ignored checks, after topics and manifest category added.
+- [ ] Test actual Marketplace custom repository installation and updates; see HACS_PREPARATION.md.
 - [x] Retest opt-in and explicit single approval on existing HA: successful
   automatic addition with inactive EDM tab, native dashboard entry and reload hint.
 - [x] Beta.2 practical closed-client background scenario passed per maintainer:
@@ -59,13 +60,12 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
 - [ ] Isolated real HA write-guard failure test and independent testers. No additional VM locally due to host capacity; deliberately failing a production write is out of scope.
 - [x] Verify eight clean Git commit identities and history object scan in the
   isolated copy; maintainer confirmed the new repository is private and CI passed.
-- [ ] Verify public profile, repository metadata, workflow logs, tags/branches,
-  file content and artifacts for unintended personal data; the old archive must
-  always remain private.
+- [x] Maintainer's local scan of 251 Git objects and three private terms, plus logged-out public profile screenshot: no private name/email hits in the final scans (only icon filename false positives).
+- [ ] Ensure remote-only metadata, workflow logs and artifacts contain no unintended personal data; the local scan cannot establish this. The old archive must always remain private.
 - [x] Prepare 0.3.0-beta.2 and beta.3 version metadata under Apache-2.0; original MIT beta.1 unchanged.
 - [x] Beta.2 update/startup and background addition scenario on existing HA.
 - [ ] Independent installation, real write-guard test, release artifact and matching tag.
-- [ ] Explicit approval from the maintainer to change repository visibility.
+- [x] Explicit maintainer approval and confirmation of public visibility.
 - [ ] Marketplace submission only after the required checks and a suitable full
   release, with the public catalog process checked against current documentation.
 
@@ -82,4 +82,4 @@ and independent installation tests remain open.
 Beta.3 review: 59 simulated/local tests passed; the maintainer reported
 successful hosted CI and the practical repeat test on the existing installation. The active remote is not
 accessible to the reviewing assistant. See REVIEW.md for the precise review
-scope and remaining checks. Retain private visibility until separately approved.
+scope and remaining checks. The public visibility decision was approved; do not make the separate archive public.

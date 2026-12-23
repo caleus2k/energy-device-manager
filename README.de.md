@@ -1,6 +1,6 @@
 # Energy Device Manager – deutsche Anleitung
 
-**Aktueller Kandidat: 0.3.0-beta.3 – 23.12.2026 · privater Prüfkandidat**
+**Aktueller Kandidat: 0.3.0-beta.3 – 23.12.2026 · öffentlicher Beta-Kandidat**
 
 EDM ist eine lokale, herstellerunabhängige Custom Integration für Home
 Assistant. Sie findet Energie- und Leistungssensoren und hilft, noch nicht
@@ -24,17 +24,23 @@ erfasste Einzelverbraucher im nativen Energie-Dashboard einzubinden.
   ebenso die Erfolgsmeldung. Genauer Schreibzeitpunkt nicht separat protokolliert.
 - Mindestversion zunächst konservativ auf Core 2026.11.1 gesetzt; neuere Core-Versionen sind nicht garantiert kompatibel.
 
-**EDM ist noch nicht über den Marketplace verfügbar:** Das Repository ist
-privat. Home Assistant ab 2026.11 enthält den Marketplace; die technischen
-HACS-Bezeichnungen bleiben erhalten. Der manuelle HACS-/Hassfest-Prüfworkflow
-ist vorbereitet. Erfolgreiche offizielle Prüfungen, Freigabe und ein echter
-Marketplace-Installationstest stehen noch aus.
+**EDM ist öffentlich, aber noch nicht im Standardkatalog des Marketplace.**
+Home Assistant ab 2026.11 enthält den Marketplace; die technischen
+HACS-Bezeichnungen bleiben erhalten. Am 23.12.2026 meldete der Maintainer
+erfolgreiche HACS- und Hassfest-Prüfungen nach Ergänzung der GitHub-Topics
+und der Manifest-Kategorie Energie – Zähler und Überwachung.
+Die Mindestversion ist Core 2026.11.1. Sobald die Beta als nummerierter
+GitHub-Pre-Release veröffentlicht ist, kann der Installationsversuch als
+benutzerdefiniertes Repository mit aktivierten Vorabversionen erfolgen.
+Ein tatsächlicher Marketplace-Installations-/Updatetest, unabhängige
+Tests und die Aufnahme in den Standardkatalog stehen noch aus.
 Details: [Marketplace-Vorbereitung](HACS_PREPARATION.md) und [Prüfbericht](REVIEW.md).
 
 ## Update von einer früheren EDM-Version oder Erstinstallation
 
 1. Erstelle ein vollständiges Home-Assistant-Backup.
-2. Entpacke die ZIP-Datei.
+2. Lade für eine manuelle Installation den Quellcode als ZIP der passenden nummerierten
+   GitHub-Veröffentlichung herunter und entpacke ihn.
 3. Ersetze den Integrationsordner `/config/custom_components/energy_device_manager`
    durch den neuen Ordner `custom_components/energy_device_manager` aus der ZIP.
    Lizenz- und Herkunftsdokumente bitte mitkopieren.
@@ -193,6 +199,6 @@ Veröffentlichungen wurde die anerkannte [Apache-2.0-Lizenz](LICENSE) gewählt.
 MIT-Stände bleiben unverändert; ihre ursprüngliche Lizenz ist in
 [licenses/MIT-legacy.txt](licenses/MIT-legacy.txt) erhalten. Details und
 offene Prüfungen stehen in [LICENSING.md](LICENSING.md). Es gibt keinen
-Tracking- oder Lizenzserver. Die öffentliche Freigabe folgt erst nach Prüfung. Der neue Kandidat
-0.3.0-beta.2 und Beta.3 verwenden Apache-2.0; das frühere 0.3.0-beta.1-Archiv
+Tracking- oder Lizenzserver. Das aktive Repository ist öffentlich.
+Die Kandidaten 0.3.0-beta.2 und Beta.3 verwenden Apache-2.0; das frühere 0.3.0-beta.1-Archiv
 wird nicht nachträglich unter einem anderen Lizenznamen neu ausgeliefert.

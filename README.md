@@ -1,6 +1,6 @@
 # Energy Device Manager (EDM)
 
-**Current candidate: 0.3.0-beta.3 · 2026-12-23 · private review candidate**
+**Current candidate: 0.3.0-beta.3 · 2026-12-23 · public beta candidate**
 
 A local Home Assistant custom integration for finding electricity consumers and
 reviewing their inclusion in the built-in Energy dashboard.
@@ -40,19 +40,23 @@ hardens setup/unload cleanup and improves validation warnings; see CHANGELOG.md.
 No separate access token, telemetry, external CDN, bundled runtime libraries,
 Gotify integration or automatic power-to-energy helper creation.
 
-## Marketplace (planned)
+## Marketplace (public beta, not yet in the default catalog)
 
-EDM is being prepared for the built-in Home Assistant Marketplace (Core
-2026.11 onward). The technical HACS metadata and catalog remain in use.
-The repository is private; installation via Marketplace is not available yet.
-The initial minimum Core version is 2026.11.1. The official validator workflow
-is prepared for manual execution; passing runs, public release and actual
-Marketplace installation/update remain pending. See
+EDM targets the built-in Home Assistant Marketplace (Core 2026.11 onward).
+The technical HACS metadata and catalog remain in use. The repository is
+public. On 2026-12-23 the maintainer reported successful HACS and Hassfest
+validation after adding repository topics and the Energy meters/monitoring
+manifest category. The initial minimum Core version is 2026.11.1.
+Once the numbered GitHub pre-release is published, test it as a custom
+repository with pre-releases enabled; an actual Marketplace installation
+and update, independent tests and default catalog inclusion are still
+pending. See
 [Marketplace preparation](HACS_PREPARATION.md) and [review](REVIEW.md).
 
 ## Installation / update
 
 Target: Core 2026.11.1. Take a full backup or use a test instance first.
+For manual installation, download the source ZIP of the matching numbered release.
 Extract the ZIP and copy the complete `custom_components/energy_device_manager`
 folder into HA's `/config/custom_components/` directory, replacing the old
 EDM folder for updates. Restart Core. For new installation only, add Energy
@@ -132,10 +136,11 @@ https://docs.github.com/en/billing/concepts/product-billing/github-actions.
   Chromium required). The candidate smoke test was attempted, but Chromium
   could not launch because its binary was unavailable; no browser test passed.
 - Independent installations, a complete compatibility matrix, concurrency
-  testing, official HACS/Hassfest validation and final rights review remain pending.
+  testing, real Marketplace installation/update and final rights review remain pending.
+  Both official validators passed per maintainer report on 2026-12-23.
 
 Independent project; not an official Home Assistant product. No intentionally
 copied upstream source. See PROVENANCE.md for references and future source
 attribution rules.
 
-Private staging: see [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) and [IMPORT_HISTORY.md](IMPORT_HISTORY.md).
+Release preparation and remaining checks: see [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) and [IMPORT_HISTORY.md](IMPORT_HISTORY.md).
