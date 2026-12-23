@@ -143,6 +143,18 @@ Uninstall: Integration entfernen, ihren Ordner löschen und Core neu starten.
 Vorhandene Energie-Dashboard-Verbraucher und Statistiken bleiben erhalten.
 Die zentrale EDM-Einstellungsdatei bleibt bei Neuinstallation erhalten.
 
+## Automatisierte GitHub-Tests
+
+Der Workflow `.github/workflows/tests.yml` prüft bei Uploads auf main,
+Pull Requests nach main oder manuellem Start die Python-Syntax und die
+bestehenden Python-/JavaScript-Tests auf einem GitHub-Linux-Runner.
+Keine Verbindung zu Home Assistant, keine Paketinstallation, keine
+automatische Veröffentlichung. Die einzige externe Aktion steht mit
+Versions- und Lizenzreferenz in PROVENANCE.md und THIRD_PARTY_NOTICES.md.
+Der erste GitHub-Testlauf ist noch nicht bestätigt. Private Repositorys
+verbrauchen gegebenenfalls das im GitHub-Konto enthaltene CI-Kontingent;
+vorab Abrechnungseinstellungen prüfen.
+
 ## Transparenz
 
 Eigene neu geschriebene Implementierung mit KI-Unterstützung; keine

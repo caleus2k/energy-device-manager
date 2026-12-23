@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Energy Device Manager contributors
+# Original project workflow; GitHub interface and checkout reference in PROVENANCE.md.
+name: EDM tests
+
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edm-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Python and JavaScript regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        # External CI-only action; no implementation bundled. See THIRD_PARTY_NOTICES.md.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report test environment
+        run: |
+          python3 --version
+          node --version
+          npm --version
+
+      - name: Python syntax check
+        run: python3 -m compileall -q custom_components tests
+
+      - name: Python regression tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: JavaScript regression tests
+        run: npm test

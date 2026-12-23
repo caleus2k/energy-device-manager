@@ -39,5 +39,6 @@ The project maintainer decides the release milestones.
 - [ ] Confirm project name, rights holder, maintainer GitHub handle and MIT licensing
 - [ ] Create public repository and own HTTPS docs/issue tracker URLs
 - [ ] License audit and source attribution review (including AI-assisted code)
-- [ ] CI, real Home Assistant integration tests and support policy
+- [x] Basic repository CI workflow prepared
+- [ ] Confirm first hosted CI run; real Home Assistant integration tests and support policy
 - [ ] Verify current HACS / Home Assistant Marketplace requirements, then submit

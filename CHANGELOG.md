@@ -1,5 +1,10 @@
 # Changelog
 
+## Repository maintenance – 2026-12-23
+
+- Prepared GitHub Actions CI for existing Python and JavaScript tests and syntax checks, with read-only repository permission and a pinned checkout action. No changes to the tested 0.3.0-beta.1 integration or version. First hosted run pending.
+- Extended development-tool provenance and license references; no upstream implementation copied or bundled.
+
 ## 0.3.0-beta.1 – 2026-12-23 (private test candidate)
 
 - Added a persistent write guard before manual or approved automatic native

@@ -89,6 +89,18 @@ separate settings store remains available for a future reinstall.
 
 ## Tests
 
+Repository CI configuration is in `.github/workflows/tests.yml`. It runs
+the same tests and syntax checks on a GitHub-hosted Ubuntu runner for pushes
+to main, pull requests to main, or manually requested runs, with read-only
+permissions and a five-minute job timeout. The action is pinned; there are
+no package installation steps, Home Assistant connection, secrets configured
+by EDM, or automatic releases. See PROVENANCE.md and THIRD_PARTY_NOTICES.md.
+The first hosted run is pending; local test results do not prove CI success.
+Private repositories may consume the account's included GitHub Actions compute
+usage. Review GitHub billing settings before enabling CI:
+https://docs.github.com/en/billing/concepts/product-billing/github-actions.
+
+
 - `npm test`: 23 Node logic and simulated DOM tests; no npm install.
 - `python -m unittest discover -s tests -p 'test_*.py'`: 23 Python tests (19 engine and 4 adapter tests with simulated HA APIs).
 - `python -m compileall -q custom_components`: syntax check.

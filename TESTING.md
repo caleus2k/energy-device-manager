@@ -125,3 +125,13 @@ wurde nicht auf der produktiven Instanz provoziert.
 Die ausführbaren Dateien wurden nach dem beobachteten Test nicht geändert.
 Nur die Dokumentation wurde ergänzt; das ursprüngliche Testarchiv wird
 nicht überschrieben.
+
+
+## Repository-CI – 23.12.2026
+
+- [x] Workflow vorbereitet: vorhandene 46 Regressionstests und Python-Syntax.
+- [x] Workflow-Datei lokal als YAML geprüft; Testbefehle erneut lokal ausgeführt.
+- [ ] Erster Testlauf auf GitHub Actions (Status dort noch nicht beobachtet).
+- [ ] Reale HA-Integrationstests und Browser-Smoke-Test nicht in diesem CI-Workflow.
+
+Nur Repository-Wartung; keine Änderung am getesteten Integrationscode.

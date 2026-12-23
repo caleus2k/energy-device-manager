@@ -34,11 +34,12 @@ Status on 2026-12-22: private staging of tested 0.2.1-alpha, not a public releas
   compare-and-swap is presently verified; do not promise race-free writes.
 - [ ] Confirm stable identity, multiple-meter cases and physical overlap
   limitations. Detection cannot establish actual energy direction/topology.
-- [ ] Add real HA tests and CI; preserve existing 38 tests.
+- [x] Prepare basic CI for all existing 46 HA-independent tests and syntax checks.
+- [ ] Confirm successful GitHub-hosted run, add real HA integration tests.
 - [ ] Review licenses and reference records; distinguish consulted APIs, project
   code, standard license templates and external CI actions. Confirm maintainer
-  attribution and rights before a public distribution. No new license terms
-  are assumed by this staging step.
+  attribution and rights before a public distribution. Verify license and
+  dependency notices at the pinned checkout revision (see THIRD_PARTY_NOTICES.md).
 - [ ] Update manifest documentation and issue-tracker links, maintainer handle,
   HACS/Marketplace metadata, README, badge/icon and release notes.
 - [x] Retest opt-in and explicit single approval on existing HA: successful
